@@ -17,10 +17,8 @@
       <stop offset="1" stop-color="#8fc4e8"/>
     </linearGradient>
 
-    <!-- rainbow arc the address follows -->
-    <path id="addrArc" d="M 138 352 Q 350 196 562 352" fill="none"/>
     <!-- ribbon baseline -->
-    <path id="ribbonArc" d="M 148 596 Q 350 556 552 596" fill="none"/>
+    <path id="ribbonArc" d="M 140 600 Q 350 560 560 600" fill="none"/>
   </defs>
 
   <!-- ===================== shield ===================== -->
@@ -43,11 +41,10 @@
     Motto: Acquisition of knowledge before implementation
   </text>
 
-  <!-- ===================== address arc ===================== -->
-  <text fill="#123f6b" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700">
-    <textPath href="#addrArc" startOffset="50%" text-anchor="middle">
-      NO, 24 Ahmada Chanchangi Road, Kikinan Kaduna.
-    </textPath>
+  <!-- ===================== address line ===================== -->
+  <text x="350" y="184" text-anchor="middle" fill="#123f6b"
+        font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700">
+    No. 24 Ahmadu Chanchangi Road, Kikinau, Kaduna.
   </text>
 
   <!-- ===================== side wings ===================== -->
@@ -106,8 +103,8 @@
   <!-- ===================== bottom ribbon ===================== -->
   <path d="M 118 578 Q 350 534 582 578 L 570 634 Q 350 592 130 634 Z"
         fill="#ffffff" stroke="#E1521F" stroke-width="7" stroke-linejoin="round"/>
-  <text fill="#12558f" font-family="Arial,Helvetica,sans-serif" font-size="37"
-        font-weight="800" letter-spacing="1.5">
+  <text fill="#12558f" font-family="Arial,Helvetica,sans-serif" font-size="22"
+        font-weight="800" letter-spacing="0.5">
     <textPath href="#ribbonArc" startOffset="50%" text-anchor="middle">
       AL-ILMU WAT-TAQUWA SCHOOLS
     </textPath>

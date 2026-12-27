@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700" width="700" height="700" role="img" aria-labelledby="t d">
+  <title id="t">Al-Ilmu Wat-Taquwa Schools badge</title>
+  <desc id="d">Interim vector recreation of the Al-Ilmu Wat-Taqwa Islamic Foundation school badge.</desc>
+
+  <defs>
+    <linearGradient id="crest" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1877cf"/>
+      <stop offset="0.55" stop-color="#63b3ec"/>
+      <stop offset="1" stop-color="#eaf6fe"/>
+    </linearGradient>
+    <linearGradient id="palm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6a01a"/>
+      <stop offset="1" stop-color="#e2622a"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cfe7f8"/>
+      <stop offset="1" stop-color="#8fc4e8"/>
+    </linearGradient>
+
+    <!-- rainbow arc the address follows -->
+    <path id="addrArc" d="M 138 352 Q 350 196 562 352" fill="none"/>
+    <!-- ribbon baseline -->
+    <path id="ribbonArc" d="M 148 596 Q 350 556 552 596" fill="none"/>
+  </defs>
+
+  <!-- ===================== shield ===================== -->
+  <path d="M 45 82 Q 45 34 93 34 H 607 Q 655 34 655 82 V 398
+           C 655 546 524 646 350 680
+           C 176 646 45 546 45 398 Z"
+        fill="#E1521F"/>
+  <path d="M 71 98 Q 71 60 109 60 H 591 Q 629 60 629 98 V 396
+           C 629 530 509 619 350 650
+           C 191 619 71 530 71 396 Z"
+        fill="#ffffff"/>
+
+  <!-- ===================== header text ===================== -->
+  <text x="350" y="116" text-anchor="middle" fill="#12558f"
+        font-family="'Noto Naskh Arabic','Amiri',serif" font-size="44" font-weight="700"
+        direction="rtl">مدرسة العلم والتقوى الإسلامية</text>
+
+  <text x="350" y="152" text-anchor="middle" fill="#d1451f"
+        font-family="Arial,Helvetica,sans-serif" font-size="17.5" font-weight="700">
+    Motto: Acquisition of knowledge before implementation
+  </text>
+
+  <!-- ===================== address arc ===================== -->
+  <text fill="#123f6b" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700">
+    <textPath href="#addrArc" startOffset="50%" text-anchor="middle">
+      NO, 24 Ahmada Chanchangi Road, Kikinan Kaduna.
+    </textPath>
+  </text>
+
+  <!-- ===================== side wings ===================== -->
+  <path d="M 214 300 C 150 322 122 386 134 452 C 146 508 186 542 232 546
+           C 196 512 180 470 184 430 C 188 384 208 340 244 316 Z"
+        fill="url(#wing)" stroke="#7fb8e0" stroke-width="3"/>
+  <path d="M 486 300 C 550 322 578 386 566 452 C 554 508 514 542 468 546
+           C 504 512 520 470 516 430 C 512 384 492 340 456 316 Z"
+        fill="url(#wing)" stroke="#7fb8e0" stroke-width="3"/>
+
+  <!-- ===================== central crest ===================== -->
+  <path d="M 350 214 L 484 274 V 486 H 216 V 274 Z"
+        fill="url(#crest)" stroke="#0f4c81" stroke-width="5" stroke-linejoin="round"/>
+
+  <!-- palm emblem -->
+  <circle cx="350" cy="304" r="46" fill="url(#palm)"/>
+  <circle cx="350" cy="304" r="36" fill="#199a55"/>
+  <g fill="#0d6b39">
+    <path d="M350 316 C 344 302 344 292 350 284 C 356 292 356 302 350 316 Z"/>
+    <path d="M350 288 C 340 282 332 282 326 288 C 334 292 342 293 350 292 Z"/>
+    <path d="M350 288 C 360 282 368 282 374 288 C 366 292 358 293 350 292 Z"/>
+    <path d="M350 284 C 345 275 341 271 335 269 C 341 276 345 281 348 287 Z"/>
+    <path d="M350 284 C 355 275 359 271 365 269 C 359 276 355 281 352 287 Z"/>
+    <path d="M338 316 L 344 300 L 356 300 L 362 316 Z"/>
+  </g>
+  <g stroke="#0d6b39" stroke-width="4" stroke-linecap="round" fill="none">
+    <path d="M 330 330 L 370 300"/>
+    <path d="M 370 330 L 330 300"/>
+  </g>
+
+  <!-- open book -->
+  <g>
+    <path d="M 262 372 C 296 358 326 362 350 376 C 374 362 404 358 438 372
+             L 438 414 C 404 400 374 404 350 418 C 326 404 296 400 262 414 Z"
+          fill="#111111"/>
+    <path d="M 272 378 C 298 368 324 371 346 383 L 346 410 C 324 399 298 396 272 405 Z"
+          fill="#ffffff"/>
+    <path d="M 428 378 C 402 368 376 371 354 383 L 354 410 C 376 399 402 396 428 405 Z"
+          fill="#ffffff"/>
+    <path d="M 350 376 V 418" stroke="#111111" stroke-width="4"/>
+  </g>
+
+  <!-- stepped pyramid -->
+  <g>
+    <rect x="244" y="428" width="212" height="14" fill="#111111"/>
+    <rect x="256" y="444" width="188" height="14" fill="#f2c21a"/>
+    <rect x="268" y="460" width="164" height="14" fill="#e1521f"/>
+    <rect x="280" y="476" width="140" height="10" fill="#111111"/>
+  </g>
+
+  <!-- ===================== arabic motto under crest ===================== -->
+  <text x="350" y="530" text-anchor="middle" fill="#123f6b"
+        font-family="'Noto Naskh Arabic','Amiri',serif" font-size="30" font-weight="700"
+        direction="rtl">العلم قبل العمل</text>
+
+  <!-- ===================== bottom ribbon ===================== -->
+  <path d="M 118 578 Q 350 534 582 578 L 570 634 Q 350 592 130 634 Z"
+        fill="#ffffff" stroke="#E1521F" stroke-width="7" stroke-linejoin="round"/>
+  <text fill="#12558f" font-family="Arial,Helvetica,sans-serif" font-size="37"
+        font-weight="800" letter-spacing="1.5">
+    <textPath href="#ribbonArc" startOffset="50%" text-anchor="middle">
+      AL-ILMU WAT-TAQUWA SCHOOLS
+    </textPath>
+  </text>
+
+  <!-- ===================== orange flourishes ===================== -->
+  <g fill="#E1521F">
+    <path d="M 44 566 L 118 578 L 96 596 L 146 604 L 62 646 L 84 616 L 30 604 Z"/>
+    <path d="M 656 566 L 582 578 L 604 596 L 554 604 L 638 646 L 616 616 L 670 604 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,187 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Design tokens — pulled from the Al-Ilmu Wat-Taquwa school badge
+   ============================================================ */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+
+  /* Primary */
+  --color-brand-blue: #0f4c81;
+  --color-brand-blue-dark: #0a3358;
+  --color-brand-blue-light: #1a68ab;
+  --color-brand-sky: #0ea5e9;
+  --color-brand-sky-light: #38bdf8;
+
+  /* Neutral */
+  --color-brand-white: #ffffff;
+  --color-brand-slate: #f1f5f9;
+
+  /* Accents */
+  --color-brand-orange: #d9532f;
+  --color-brand-gold: #eab308;
+  --color-brand-emerald: #10b981;
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  /* Arabic text always renders right-to-left with the proper naskh face */
+  [lang="ar"],
+  .arabic {
+    font-family: var(--font-arabic);
+    direction: rtl;
+    unicode-bidi: isolate;
+    letter-spacing: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0ea5e9;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ============================================================
+   Glassmorphism primitives
+   ============================================================ */
+@layer components {
+  /* Frosted card over a light / colourful background */
+  .glass {
+    background-color: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    box-shadow:
+      0 10px 30px -12px rgba(15, 76, 129, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  /* Stronger frost — hero cards, login panel */
+  .glass-strong {
+    background-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 24px 60px -20px rgba(10, 51, 88, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+
+  /* Dark frost — navbar when scrolled, sidebar over the blue shell */
+  .glass-dark {
+    background-color: rgba(15, 76, 129, 0.62);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 12px 34px -16px rgba(6, 30, 52, 0.7);
+  }
+
+  /* Translucent white panel used on top of the blue dashboard shell */
+  .glass-panel {
+    background-color: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 18px 44px -22px rgba(10, 51, 88, 0.5);
+  }
+
+  /* Glass over the deep-blue hero / dashboard shell */
+  .glass-on-blue {
+    background-color: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 18px 44px -22px rgba(3, 20, 36, 0.65);
+  }
+}
+
+/* ============================================================
+   Decorative helpers
+   ============================================================ */
+@layer components {
+  .gradient-page {
+    background:
+      radial-gradient(1100px 620px at 8% -10%, rgba(14, 165, 233, 0.55), transparent 60%),
+      radial-gradient(900px 560px at 100% 0%, rgba(234, 179, 8, 0.24), transparent 55%),
+      linear-gradient(135deg, #0a3358 0%, #0f4c81 42%, #0ea5e9 100%);
+  }
+
+  .gradient-hero-text {
+    background: linear-gradient(92deg, #ffffff 8%, #e0f2fe 55%, #fde68a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Subtle dot / grid texture used behind hero and dashboard shells */
+  .texture-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+    background-size: 26px 26px;
+  }
+
+  .hairline {
+    border-top: 1px solid rgba(148, 163, 184, 0.28);
+  }
+}
+
+/* ============================================================
+   Print — the result slip must come out clean
+   ============================================================ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-reset {
+    position: static !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: #fff !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  table {
+    font-size: 12px;
+  }
+}

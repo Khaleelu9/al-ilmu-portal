@@ -7,6 +7,12 @@ Hausa: *Makarantar Musulunci*).
 Built with **React + Vite + Tailwind CSS v4**, `react-router-dom` and `lucide-react`.
 **No backend** — every record lives in `src/data/mockData.js`.
 
+**Live:** <https://khaleelu9.github.io/al-ilmu-portal/> ·
+**Repo:** <https://github.com/Khaleelu9/al-ilmu-portal>
+
+Pushing to `main` rebuilds and redeploys automatically via
+`.github/workflows/deploy.yml`.
+
 ---
 
 ## Getting started
@@ -66,11 +72,13 @@ src/
 
 ## The logo
 
-Place the official badge at **`public/logo.png`** — it is used everywhere
-automatically (navbar, hero, login, favicon, sidebar).
+**`public/logo.png`** is used everywhere automatically (navbar, hero, login,
+favicon, sidebar). It is currently a render of `public/logo.svg`, the vector
+recreation of the badge.
 
-Until that file exists the app falls back to **`public/logo.svg`**, a vector
-recreation of the badge, so nothing ever renders as a broken image.
+To swap in the official badge, overwrite **`public/logo.png`** with the real
+file and push — no code change needed. The app falls back to the SVG if the
+PNG is ever missing, so nothing ever renders broken.
 
 ---
 

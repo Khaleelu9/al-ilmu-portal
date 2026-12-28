@@ -309,3 +309,37 @@
     color: #000 !important;
   }
 }
+
+
+/* ============================================================
+   Public homepage contrast guard
+   The marketing site stays bright and readable even when the
+   visitor's device or portal preference is set to dark mode.
+   ============================================================ */
+.public-site {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.dark .public-site .glass,
+.dark .public-site .glass-strong,
+.dark .public-site .glass-panel {
+  background-color: #ffffff !important;
+  color: #0f172a;
+  border-color: #dbe4ee !important;
+  box-shadow: 0 18px 44px -24px rgba(10, 29, 51, 0.28) !important;
+}
+
+.dark .public-site .gradient-page {
+  background:
+    radial-gradient(900px 500px at 8% -10%, rgba(5, 150, 105, 0.38), transparent 60%),
+    radial-gradient(800px 500px at 100% 0%, rgba(217, 119, 6, 0.24), transparent 55%),
+    linear-gradient(135deg, #0a1d33 0%, #0f2a4a 48%, #176b63 100%);
+}
+
+.dark .public-site .glass-strong h1,
+.dark .public-site .glass-strong h2,
+.dark .public-site .glass-strong h3,
+.dark .public-site .glass-strong h4 {
+  color: #0f2a4a;
+}

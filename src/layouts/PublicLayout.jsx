@@ -5,7 +5,7 @@ import Footer from '../components/home/Footer.jsx';
 /** Chrome for the public marketing site: sticky glass navbar + contact footer. */
 export default function PublicLayout() {
   return (
-    <div className="min-h-screen flex flex-col bg-brand-slate">
+    <div className="public-site min-h-screen flex flex-col bg-brand-slate">
       <Navbar />
       <main className="flex-1">
         <Outlet />

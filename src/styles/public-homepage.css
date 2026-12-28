@@ -1,0 +1,119 @@
+/* Public marketing site only. Private portal styling remains untouched. */
+.public-site {
+  background: #FAF9F6;
+  color: #2F353B;
+}
+.public-site .school-section { background: #FAF9F6; }
+.public-site .school-section-white { background: #FFFFFF; }
+.public-site .school-section-ash { background: #2F353B; color: #FFFFFF; }
+.public-site .school-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #FFFFFF;
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(14,165,233,.24), transparent 34%),
+    radial-gradient(ellipse at 12% 92%, rgba(21,128,61,.18), transparent 32%),
+    linear-gradient(135deg, #252B31 0%, #2F353B 54%, #3F464E 100%);
+}
+.public-site .school-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: .22;
+  background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+.public-site .school-hero-glow {
+  position: absolute;
+  width: 24rem;
+  height: 24rem;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+  opacity: .2;
+}
+.public-site .school-frost {
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 22px 60px -34px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.public-site .school-card {
+  border: 1px solid rgba(148,163,184,.24);
+  border-radius: 1.25rem;
+  background: #FFFFFF;
+  box-shadow: 0 8px 26px -22px rgba(47,53,59,.42), 0 1px 2px rgba(47,53,59,.04);
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.public-site .school-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(14,165,233,.34);
+  box-shadow: 0 18px 38px -24px rgba(47,53,59,.3), 0 5px 14px -10px rgba(14,165,233,.24);
+}
+.public-site .school-kicker {
+  color: #0284C7;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.public-site .school-display { color: #2F353B; letter-spacing: -.035em; }
+.public-site .school-muted { color: #59636D; }
+.public-site .school-button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  border-radius: .85rem;
+  background: #0EA5E9;
+  color: #FFFFFF;
+  padding: .9rem 1.25rem;
+  font-size: .92rem;
+  font-weight: 800;
+  box-shadow: 0 10px 22px -13px rgba(14,165,233,.9);
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.public-site .school-button-primary:hover {
+  background: #0284C7;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -13px rgba(14,165,233,.8);
+}
+.public-site .school-button-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: .85rem;
+  background: rgba(255,255,255,.1);
+  color: #FFFFFF;
+  padding: .9rem 1.25rem;
+  font-size: .92rem;
+  font-weight: 800;
+  backdrop-filter: blur(12px);
+  transition: background .2s ease, transform .2s ease;
+}
+.public-site .school-button-outline:hover { background: rgba(255,255,255,.2); transform: translateY(-2px); }
+.public-site .school-icon-blue { background: #E0F2FE; color: #0284C7; }
+.public-site .school-icon-green { background: #DCFCE7; color: #15803D; }
+.public-site .school-section-heading { max-width: 48rem; }
+.public-site .school-nav {
+  background: rgba(255,255,255,.84);
+  border-bottom: 1px solid rgba(148,163,184,.18);
+  box-shadow: 0 8px 26px -24px rgba(47,53,59,.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.public-site .school-calendar-card {
+  border-radius: 1.2rem;
+  border: 1px solid #E2E8F0;
+  background: linear-gradient(145deg,#FFFFFF,#F8FAFC);
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site .school-card, .public-site .school-button-primary, .public-site .school-button-outline { transition: none; }
+  .public-site .school-card:hover, .public-site .school-button-primary:hover, .public-site .school-button-outline:hover { transform: none; }
+}

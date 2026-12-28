@@ -1,134 +1,78 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, LogIn } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X, LogIn, ChevronDown } from 'lucide-react';
 import Logo from '../common/Logo.jsx';
-import ThemeToggle from '../common/ThemeToggle.jsx';
-import { schoolInfo } from '../../data/mockData.js';
 
 const LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About & Legacy', href: '#about' },
+  { label: 'About', href: '#about' },
   { label: 'Programs', href: '#programs' },
-  { label: 'Schedule', href: '#schedule' },
-  { label: 'Feeding', href: '#feeding' },
+  { label: 'Learning', href: '#schedule' },
+  { label: 'Calendar', href: '#calendar' },
   { label: 'Contact', href: '#contact' },
 ];
 
-/**
- * Sticky glass navbar. Transparent over the hero, frosted once the page
- * scrolls, with a full-screen mobile sheet.
- */
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Close the mobile sheet whenever the route changes.
   useEffect(() => setOpen(false), [location]);
-
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
+    return () => { document.body.style.overflow = ''; };
   }, [open]);
 
   const go = (href) => {
-    // The navbar only renders on the landing page, so the section is always
-    // present — smooth-scroll to it. (Never touch window.location.hash here:
-    // the router owns the hash, so writing to it would hijack navigation.)
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setOpen(false);
+    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   return (
     <header className="sticky top-0 z-50">
-      <div
-        className={`transition-all duration-300 ${
-          scrolled ? 'glass-dark shadow-[0_10px_30px_-16px_rgba(6,30,52,0.8)]' : 'bg-transparent'
-        }`}
-      >
-        <nav className="mx-auto flex h-[68px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              go('#home');
-            }}
-            className="min-w-0"
-          >
-            <Logo size={42} showText variant="light" />
-          </a>
+      <div className="school-nav">
+        <nav className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <button type="button" onClick={() => go('#home')} aria-label="Go to homepage" className="min-w-0 text-left">
+            <Logo size={44} showText variant="dark" />
+          </button>
 
           <ul className="hidden items-center gap-1 lg:flex">
             {LINKS.map((link) => (
               <li key={link.href}>
-                <button
-                  type="button"
-                  onClick={() => go(link.href)}
-                  className="rounded-lg px-3 py-2 text-[13.5px] font-semibold text-white/85 transition hover:bg-white/15 hover:text-white"
-                >
+                <button type="button" onClick={() => go(link.href)} className="rounded-xl px-3 py-2.5 text-sm font-semibold text-[#3F464E] transition hover:bg-sky-50 hover:text-sky-700">
                   {link.label}
                 </button>
               </li>
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle compact variant="onDark" className="shrink-0" />
-
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-gold to-amber-500 px-3.5 py-2.5 text-[13px] font-bold text-brand-blue-dark shadow-[0_10px_24px_-12px_rgba(234,179,8,0.9)] transition hover:brightness-105 sm:px-4 sm:text-sm"
-            >
-              <LogIn size={16} strokeWidth={2.5} aria-hidden="true" />
-              Portal Login
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/login" className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-[#2F353B] transition hover:border-sky-300 hover:bg-sky-50 sm:inline-flex">
+              <LogIn size={16} /> Portal Login
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25 lg:hidden"
-            >
+            <button type="button" onClick={() => go('#admissions')} className="hidden rounded-xl bg-[#0EA5E9] px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-600 md:inline-flex">
+              Enquire now
+            </button>
+            <button type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#2F353B] lg:hidden">
               {open ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </nav>
       </div>
 
-      {/* Mobile sheet */}
       {open && (
-        <div className="glass-dark border-t border-white/15 lg:hidden">
-          <ul className="mx-auto flex max-w-[1400px] flex-col gap-1 px-4 py-4 sm:px-6">
+        <div className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white px-4 pb-5 pt-3 shadow-xl lg:hidden">
+          <div className="mx-auto flex max-w-[1400px] flex-col gap-1">
             {LINKS.map((link) => (
-              <li key={link.href}>
-                <button
-                  type="button"
-                  onClick={() => go(link.href)}
-                  className="w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-white/90 transition hover:bg-white/15"
-                >
-                  {link.label}
-                </button>
-              </li>
+              <button key={link.href} type="button" onClick={() => go(link.href)} className="flex items-center justify-between rounded-xl px-4 py-3 text-left font-semibold text-[#3F464E] hover:bg-sky-50">
+                {link.label}<ChevronDown size={15} className="-rotate-90 text-slate-400" />
+              </button>
             ))}
-            <li className="mt-2 border-t border-white/15 pt-3">
-              <p className="px-4 text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">
-                {schoolInfo.badgeName}
-              </p>
-              <p className="arabic px-4 pt-1 text-sm text-white/75" lang="ar">
-                {schoolInfo.nameArabic}
-              </p>
-            </li>
-          </ul>
+            <Link to="/login" className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-bold text-[#2F353B]">
+              <LogIn size={17} /> Portal Login
+            </Link>
+            <button type="button" onClick={() => go('#admissions')} className="rounded-xl bg-[#0EA5E9] px-4 py-3 font-extrabold text-white">
+              Enquire about admission
+            </button>
+          </div>
         </div>
       )}
     </header>

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarRange, GraduationCap, ShieldCheck, Sparkles } from 'lucide-react';
-import { schoolInfo, programs, weeklySchedule } from '../../data/mockData.js';
+import { schoolInfo, programs } from '../../data/mockData.js';
 import { handleLogoError, LOGO_PRIMARY } from '../../lib/logo.js';
 
 /**
@@ -61,8 +61,7 @@ export default function Hero() {
               </div>
 
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                {schoolInfo.tagline} Nursery, Primary, Secondary (JSS 1 – SS 3), Islamiyya and
-                Tahfiz, with Qur&apos;anic memorisation woven through every week.
+                {schoolInfo.tagline} Nursery, Primary, Junior Secondary and Senior Secondary education, alongside Islamiyya and Tahfiz.
               </p>
 
               {/* CTAs */}
@@ -80,7 +79,7 @@ export default function Hero() {
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-blue/25 bg-white/75 px-6 py-3.5 text-sm font-bold text-brand-blue backdrop-blur-md transition hover:bg-white sm:text-base"
                 >
                   <CalendarRange size={17} aria-hidden="true" />
-                  View Schedule &amp; Admissions
+                  Explore the learning programme
                 </a>
               </div>
             </div>
@@ -123,7 +122,7 @@ export default function Hero() {
 
               {/* floating schedule chip */}
               <div className="glass absolute -bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full px-4 py-2 text-xs font-bold text-brand-blue-dark sm:block">
-                {weeklySchedule.length}-day learning week · 2 meals daily
+                Western education · Qur’an · Islamic studies
               </div>
             </div>
           </div>

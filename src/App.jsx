@@ -16,6 +16,8 @@ import StudentsPage from './pages/admin/StudentsPage.jsx';
 import StudentProfilePage from './pages/admin/StudentProfilePage.jsx';
 import StaffPage from './pages/admin/StaffPage.jsx';
 import ClassesPage from './pages/admin/ClassesPage.jsx';
+import AttendancePage from './pages/admin/AttendancePage.jsx';
+import TimetablePage from './pages/admin/TimetablePage.jsx';
 
 /**
  * Route guard.
@@ -98,6 +100,8 @@ export default function App() {
         <Route path="students/:id" element={<StudentProfilePage />} />
         <Route path="staff" element={<StaffPage />} />
         <Route path="classes" element={<ClassesPage />} />
+        <Route path="attendance" element={<AttendancePage />} />
+        <Route path="timetable" element={<TimetablePage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
 

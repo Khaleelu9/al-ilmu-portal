@@ -17,6 +17,14 @@ export default function StatCard({
     white: 'from-white/95 to-slate-100 text-brand-blue ring-white/60',
   };
 
+  // In dark mode the glass card turns into a dark slate panel, so its ink has
+  // to flip to light. The `white` accent card keeps a light background in both
+  // themes, so it always keeps dark ink.
+  const darkCard = tone !== 'onBlue' && accent !== 'white';
+  const labelInk = tone === 'onBlue' ? 'text-white/70' : darkCard ? 'text-slate-500 dark:text-slate-300' : 'text-slate-500';
+  const valueInk = tone === 'onBlue' ? 'text-white' : darkCard ? 'text-brand-blue-dark dark:text-white' : 'text-brand-blue-dark';
+  const hintInk = tone === 'onBlue' ? 'text-white/65' : darkCard ? 'text-slate-500 dark:text-slate-300' : 'text-slate-500';
+
   return (
     <div
       className={`${
@@ -26,24 +34,18 @@ export default function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p
-            className={`text-[11px] font-semibold uppercase tracking-[0.14em] sm:text-xs ${
-              tone === 'onBlue' ? 'text-white/70' : 'text-slate-500'
-            }`}
+            className={`text-[11px] font-semibold uppercase tracking-[0.14em] sm:text-xs ${labelInk}`}
           >
             {label}
           </p>
           <p
-            className={`mt-1.5 font-display text-2xl font-extrabold tabular-nums sm:text-3xl ${
-              tone === 'onBlue' ? 'text-white' : 'text-brand-blue-dark'
-            }`}
+            className={`mt-1.5 font-display text-2xl font-extrabold tabular-nums sm:text-3xl ${valueInk}`}
           >
             {value}
           </p>
           {hint && (
             <p
-              className={`mt-1 text-[11px] sm:text-xs ${
-                tone === 'onBlue' ? 'text-white/65' : 'text-slate-500'
-              }`}
+              className={`mt-1 text-[11px] sm:text-xs ${hintInk}`}
             >
               {hint}
             </p>

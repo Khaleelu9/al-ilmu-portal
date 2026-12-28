@@ -1,18 +1,22 @@
 -- =============================================================================
--- Al-Ilmu Wat-Taqwa Islamic Foundation — Phase 1 schema
+-- Al-Ilmu Wat-Taqwa Islamic Foundation — Phase 1 + Phase 2 schema
 -- -----------------------------------------------------------------------------
 -- PostgreSQL / Supabase (PostgREST + Auth + Storage).
 --
 -- Run this whole file in the Supabase SQL Editor
 -- (Dashboard → SQL Editor → New query → paste → Run).
+-- It is idempotent: every object is created with `if not exists` /
+-- `drop ... if exists` / `on conflict do nothing`, so re-running it on the
+-- live database only applies what is missing.
 --
 -- What it creates:
 --   * 5 sections (Nursery, Primary, Secondary, Islamiyya, Tahfiz) + their exact
 --     classes, pre-seeded
 --   * students (18 fields), staff, attendance, fees, academic sessions
 --   * Row Level Security on every table — only the central admin can touch data
+--   * API grants so an authenticated admin never gets a 403 before RLS runs
 --   * storage bucket for student/staff photographs (private, signed URLs)
---   * audit timestamps + an activity log
+--   * audit timestamps + an activity log (one logger per table)
 --
 -- It deliberately does NOT insert any student, staff or financial records.
 -- =============================================================================
@@ -25,24 +29,6 @@ create extension if not exists pgcrypto;   -- gen_random_uuid()
 -- -----------------------------------------------------------------------------
 -- 1. Helpers
 -- -----------------------------------------------------------------------------
-
--- True when the signed-in user is the central administrator.
--- SECURITY DEFINER so tables can call it from their own RLS policies without
--- recursing into the profiles policy.
-create or replace function public.is_admin()
-returns boolean
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select exists (
-    select 1
-      from public.profiles
-     where id = auth.uid()
-       and role = 'admin'
-  );
-$$;
 
 -- Keep updated_at honest on every UPDATE.
 create or replace function public.touch_updated_at()
@@ -76,6 +62,26 @@ create table if not exists public.profiles (
 comment on table public.profiles is
   'One row per Supabase Auth user. role drives RLS: admin is the central administrator.';
 
+-- True when the signed-in user is the central administrator.
+-- SECURITY DEFINER so tables can call it from their own RLS policies without
+-- recursing into the profiles policy.
+-- (Declared AFTER public.profiles so the reference always resolves.)
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1
+      from public.profiles
+     where id = auth.uid()
+       and role = 'admin'
+  );
+$$;
+
+drop trigger if exists profiles_touch_updated_at on public.profiles;
 create trigger profiles_touch_updated_at
   before update on public.profiles
   for each row execute function public.touch_updated_at();
@@ -139,11 +145,15 @@ create table if not exists public.academic_sessions (
   ends_on     date,
   is_active   boolean not null default false,
   created_at  timestamptz not null default now(),
-  updated_at  timestamptz not null default now(),
-  constraint active_session_unique unique (is_active) -- at most one active session
-    where is_active
+  updated_at  timestamptz not null default now()
 );
 
+-- At most one active session. Kept as a separate partial unique index instead
+-- of an inline table constraint (matches the live database).
+create unique index if not exists active_session_unique
+  on public.academic_sessions (is_active) where is_active;
+
+drop trigger if exists academic_sessions_touch on public.academic_sessions;
 create trigger academic_sessions_touch
   before update on public.academic_sessions
   for each row execute function public.touch_updated_at();
@@ -161,6 +171,7 @@ create table if not exists public.sections (
   updated_at  timestamptz not null default now()
 );
 
+drop trigger if exists sections_touch on public.sections;
 create trigger sections_touch
   before update on public.sections
   for each row execute function public.touch_updated_at();
@@ -185,6 +196,7 @@ create table if not exists public.classes (
   unique (section_id, name)
 );
 
+drop trigger if exists classes_touch on public.classes;
 create trigger classes_touch
   before update on public.classes
   for each row execute function public.touch_updated_at();
@@ -310,10 +322,12 @@ create table if not exists public.students (
 comment on column public.students.photo_path is
   'Storage object path inside the student-photos bucket; render with a signed URL.';
 
+drop trigger if exists students_assign_admission_no on public.students;
 create trigger students_assign_admission_no
   before insert on public.students
   for each row execute function public.assign_admission_no();
 
+drop trigger if exists students_touch on public.students;
 create trigger students_touch
   before update on public.students
   for each row execute function public.touch_updated_at();
@@ -348,6 +362,7 @@ create table if not exists public.staff (
   updated_at            timestamptz not null default now()
 );
 
+drop trigger if exists staff_touch on public.staff;
 create trigger staff_touch
   before update on public.staff
   for each row execute function public.touch_updated_at();
@@ -366,8 +381,8 @@ create table if not exists public.staff_class_assignments (
 -- -----------------------------------------------------------------------------
 -- 9. Attendance — powers "present today" / "absent today" on the dashboard
 -- -----------------------------------------------------------------------------
--- Phase 1 creates the table (and therefore the counts). The recording UI
--- arrives in a later phase, so this starts empty and the cards read 0.
+-- Phase 2 records the daily roll call from the Attendance module; the dashboard
+-- cards count this table live for today.
 create table if not exists public.attendance (
   id           uuid primary key default gen_random_uuid(),
   student_id   uuid not null references public.students (id) on delete cascade,
@@ -381,6 +396,7 @@ create table if not exists public.attendance (
   unique (student_id, day)                 -- one mark per student per day
 );
 
+drop trigger if exists attendance_touch on public.attendance;
 create trigger attendance_touch
   before update on public.attendance
   for each row execute function public.touch_updated_at();
@@ -405,6 +421,7 @@ create table if not exists public.fee_payments (
   updated_at   timestamptz not null default now()
 );
 
+drop trigger if exists fee_payments_touch on public.fee_payments;
 create trigger fee_payments_touch
   before update on public.fee_payments
   for each row execute function public.touch_updated_at();
@@ -422,6 +439,7 @@ create table if not exists public.examinations (
   updated_at   timestamptz not null default now()
 );
 
+drop trigger if exists examinations_touch on public.examinations;
 create trigger examinations_touch
   before update on public.examinations
   for each row execute function public.touch_updated_at();
@@ -433,7 +451,7 @@ create table if not exists public.activities (
   id          uuid primary key default gen_random_uuid(),
   actor_id    uuid references auth.users (id),
   actor_name  text,
-  action      text not null,                      -- 'student.created'
+  action      text not null,                      -- 'student.saved'
   entity      text not null,                      -- 'student'
   entity_id   uuid,
   detail      jsonb not null default '{}'::jsonb,
@@ -444,7 +462,12 @@ create index if not exists activities_created_idx on public.activities (created_
 
 -- SECURITY DEFINER so the triggers below can log even though the table is
 -- admin-read-only through RLS.
-create or replace function public.log_activity()
+--
+-- One logger per table. A single `log_activity()` with a CASE over
+-- tg_table_name used to fail with `record "new" has no field "staff_id"`
+-- the moment a student row was inserted (PL/pgSQL resolves new.<field>
+-- against every branch), so students and staff each get their own function.
+create or replace function public.log_student_activity()
 returns trigger
 language plpgsql
 security definer
@@ -455,32 +478,55 @@ begin
   values (
     auth.uid(),
     (select full_name from public.profiles where id = auth.uid()),
-    tg_argv[0],
-    tg_argv[1],
-    case tg_table_name
-      when 'students' then new.id
-      when 'staff'    then new.id
-      else null
-    end,
-    case tg_table_name
-      when 'students' then jsonb_build_object('full_name', new.full_name, 'admission_no', new.admission_no, 'status', new.status)
-      when 'staff'    then jsonb_build_object('full_name', new.full_name, 'staff_id', new.staff_id, 'designation', new.designation)
-      else '{}'::jsonb
-    end
+    'student.saved',
+    'student',
+    new.id,
+    jsonb_build_object(
+      'full_name',    new.full_name,
+      'admission_no', new.admission_no,
+      'status',       new.status
+    )
   );
   return new;
 end;
 $$;
 
+create or replace function public.log_staff_activity()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.activities (actor_id, actor_name, action, entity, entity_id, detail)
+  values (
+    auth.uid(),
+    (select full_name from public.profiles where id = auth.uid()),
+    'staff.saved',
+    'staff',
+    new.id,
+    jsonb_build_object(
+      'full_name',   new.full_name,
+      'staff_id',    new.staff_id,
+      'designation', new.designation
+    )
+  );
+  return new;
+end;
+$$;
+
+-- The old combined logger is no longer used anywhere.
+drop function if exists public.log_activity();
+
 drop trigger if exists students_log on public.students;
 create trigger students_log
   after insert or update on public.students
-  for each row execute function public.log_activity('student.saved', 'student');
+  for each row execute function public.log_student_activity();
 
 drop trigger if exists staff_log on public.staff;
 create trigger staff_log
   after insert or update on public.staff
-  for each row execute function public.log_activity('staff.saved', 'staff');
+  for each row execute function public.log_staff_activity();
 
 -- =============================================================================
 -- 13. SEED — sections, classes and subjects (structure only, no fake records)
@@ -498,6 +544,7 @@ on conflict (code) do nothing;
 -- 13b. Exact class lists -------------------------------------------------------
 -- The two Islamiyya categories are kept strictly apart: every class carries the
 -- exact Arabic category name and they are never merged.
+-- SS 1 / SS 2 / SS 3 stay in the seed for future use.
 insert into public.classes (section_id, name, name_arabic, category, sort_order)
 select s.id, v.name, v.name_arabic, v.category, v.sort_order
 from (values
@@ -554,7 +601,7 @@ insert into public.subjects (name, sort_order) values
   ('Hausa Language', 3),
   ('Arabic Language', 4),
   ('Islamic Studies', 5),
-  ("Qur'an & Tajweed", 6),
+  ('Qur''an & Tajweed', 6),
   ('Basic Science', 7),
   ('Social Studies', 8),
   ('Creative Arts', 9),
@@ -677,6 +724,20 @@ begin
     );
   end loop;
 end $$;
+
+-- =============================================================================
+-- 16. API GRANTS — PostgREST permissions for the signed-in app
+-- =============================================================================
+-- Row Level Security still decides WHO may touch each row; these grants only
+-- make sure a signed-in admin is not rejected with a 403 before RLS is even
+-- consulted. Nothing is granted to `anon`, so signed-out visitors stay locked out.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+
+-- Make PostgREST pick up the new functions/grants immediately.
+notify pgrst, 'reload schema';
 
 -- =============================================================================
 -- DONE.

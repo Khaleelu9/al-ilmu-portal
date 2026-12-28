@@ -1,6 +1,8 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   BookOpen,
+  CalendarDays,
+  ClipboardCheck,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -24,6 +26,8 @@ const NAV = [
   { to: '/dashboard/students', label: 'Students', icon: Users },
   { to: '/dashboard/staff', label: 'Staff', icon: UsersRound },
   { to: '/dashboard/classes', label: 'Classes & Sections', icon: BookOpen },
+  { to: '/dashboard/attendance', label: 'Attendance', icon: ClipboardCheck },
+  { to: '/dashboard/timetable', label: 'Timetable', icon: CalendarDays },
   { to: '/dashboard/profile', label: 'My Profile', icon: UserRound },
 ];
 

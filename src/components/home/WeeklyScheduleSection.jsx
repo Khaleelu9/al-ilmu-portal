@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenCheck, GraduationCap, MoonStar } from 'lucide-react';
+import { BookOpenCheck, GraduationCap, MoonStar } from 'lucide-react';
 
 const PILLARS = [
   { icon: GraduationCap, number: '01', title: 'General education', tone: 'school-icon-blue', body: 'A structured academic programme supports learners from the early years through secondary education.' },

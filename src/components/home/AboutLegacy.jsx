@@ -1,123 +1,48 @@
-import { BookOpenCheck, HandHeart, Landmark, Scale } from 'lucide-react';
-import SectionHeading from '../common/SectionHeading.jsx';
-import GlassCard from '../common/GlassCard.jsx';
+import { BookOpenCheck, HeartHandshake, Scale } from 'lucide-react';
 import { schoolInfo } from '../../data/mockData.js';
 
 const PILLARS = [
-  {
-    icon: BookOpenCheck,
-    title: 'Knowledge before action',
-    body: 'The founder built the school around one sentence: acquire the knowledge first, then put it to work.',
-    accent: 'text-brand-blue bg-brand-blue/10 ring-brand-blue/20',
-  },
-  {
-    icon: Landmark,
-    title: 'Islamic foundation',
-    body: 'Adab, daily dua, Qur\'anic memorisation and Islamiyya sit at the centre of every week — not as an add-on.',
-    accent: 'text-brand-orange bg-brand-orange/10 ring-brand-orange/25',
-  },
-  {
-    icon: Scale,
-    title: 'Solid Western education',
-    body: 'English, Maths, Science and the full primary/JSS curriculum, taught and graded properly.',
-    accent: 'text-sky-600 bg-sky-50 ring-sky-200',
-  },
-  {
-    icon: HandHeart,
-    title: 'Discipline & character',
-    body: 'Punctuality, respect and responsibility are expected of every learner, from Nursery to SS 3.',
-    accent: 'text-amber-700 bg-amber-50 ring-amber-200',
-  },
+  { icon: BookOpenCheck, tone: 'school-icon-green', title: 'Islamic knowledge', body: 'Qur’anic learning, Tahfiz and Islamiyya are part of the foundation’s educational identity.' },
+  { icon: Scale, tone: 'school-icon-blue', title: 'General education', body: 'Learners build their academic foundation through the school’s Western education programme.' },
+  { icon: HeartHandshake, tone: 'school-icon-green', title: 'Character and conduct', body: 'The school’s purpose joins knowledge with practice, good manners and responsible conduct.' },
 ];
 
 export default function AboutLegacy() {
   return (
-    <section id="about" className="relative scroll-mt-20 bg-brand-slate py-16 sm:py-20 lg:py-24">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-white/70 to-transparent" />
+    <section id="about" className="school-section scroll-mt-20 py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <div className="school-section-heading">
+          <p className="school-kicker">About the foundation</p>
+          <h2 className="school-display mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">Education that develops knowledge and character.</h2>
+          <p className="school-muted mt-4 text-base leading-7 sm:text-lg">
+            {schoolInfo.name} was established around a simple principle: knowledge should be acquired and put into practice. Its approach brings Islamic learning and general education together.
+          </p>
+          <p className="arabic mt-4 text-2xl font-bold text-[#15803D]" lang="ar">العلم قبل العمل</p>
+        </div>
 
-      <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="About & Founder's Legacy"
-          title="A disciplined Islamic foundation, built on one idea"
-          titleArabic="العلم قبل العمل"
-          description={`${schoolInfo.name} was founded to raise children who can stand firmly in both worlds — grounded in Islamic manners and equipped with a strong Western education.`}
-        />
-
-        {/* Founder's legacy card */}
-        <GlassCard className="mt-10 overflow-hidden">
-          <div className="grid gap-0 lg:grid-cols-[0.9fr_1.1fr]">
-            <div className="relative flex flex-col justify-center bg-gradient-to-br from-brand-blue to-brand-sky p-6 text-white sm:p-8">
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-gold">
-                The Founder&apos;s Vision
-              </span>
-              <blockquote className="mt-3 font-display text-xl font-extrabold leading-snug sm:text-2xl">
-                “{schoolInfo.motto.en}”
-              </blockquote>
-              <p className="arabic mt-2 text-lg text-sky-100" lang="ar">
-                {schoolInfo.motto.ar}
-              </p>
-              <p className="mt-2 text-sm font-semibold text-sky-100/85">
-                {schoolInfo.motto.ha}
-              </p>
-
-              <div className="mt-6 h-px w-full bg-white/25" />
-              <p className="mt-4 text-sm leading-relaxed text-white/85">
-                The legacy is simple and strict in the best way: no child leaves Al-Ilmu Wat-Taquwa
-                knowing only one side. Qur&apos;anic memorisation and character come first; the
-                classroom carries it the rest of the day.
-              </p>
-            </div>
-
-            <div className="p-6 sm:p-8">
-              <h3 className="font-display text-lg font-extrabold text-brand-blue-dark sm:text-xl">
-                What the foundation stands on
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Moral and Islamic upbringing is not separated from the timetable — it is woven into
-                it, from the morning assembly through to afternoon Tahfiz.
-              </p>
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {PILLARS.map((p) => (
-                  <div
-                    key={p.title}
-                    className="rounded-xl border border-white/70 bg-white/75 p-4 backdrop-blur-md"
-                  >
-                    <span
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-inset ${p.accent}`}
-                    >
-                      <p.icon size={17} strokeWidth={2.2} aria-hidden="true" />
-                    </span>
-                    <h4 className="mt-2.5 font-display text-sm font-bold text-slate-800">
-                      {p.title}
-                    </h4>
-                    <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">{p.body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+        <div className="mt-10 grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
+          <div className="relative overflow-hidden rounded-[1.75rem] bg-[#2F353B] p-7 text-white sm:p-9">
+            <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full border border-white/10" />
+            <div className="absolute -right-2 -top-2 h-28 w-28 rounded-full border border-white/10" />
+            <p className="relative text-xs font-extrabold uppercase tracking-[.18em] text-sky-300">The guiding principle</p>
+            <blockquote className="relative mt-5 font-display text-2xl font-extrabold leading-snug sm:text-3xl">“{schoolInfo.motto.en}”</blockquote>
+            <p className="arabic relative mt-4 text-xl text-emerald-200" lang="ar">{schoolInfo.motto.ar}</p>
+            <p className="relative mt-2 text-sm text-slate-300">{schoolInfo.motto.ha}</p>
+            <div className="relative mt-8 h-px bg-white/15" />
+            <p className="relative mt-5 max-w-md text-sm leading-7 text-slate-200">
+              A school experience shaped by learning, Islamic values and the responsibility to apply beneficial knowledge.
+            </p>
           </div>
-        </GlassCard>
 
-        {/* Identity strip */}
-        <div className="mt-8 grid gap-3 sm:grid-cols-3">
-          {[
-            { k: 'Levels offered', v: 'Nursery · Primary · JSS 1–3' },
-            { k: 'Senior Secondary', v: 'SS 1 – SS 3' },
-            { k: 'Learning week', v: 'Monday to Sunday (split schedule)' },
-          ].map((item) => (
-            <div
-              key={item.k}
-              className="rounded-2xl border border-white/70 bg-white/75 p-4 text-center backdrop-blur-md"
-            >
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                {item.k}
-              </p>
-              <p className="mt-1 font-display text-sm font-extrabold text-brand-blue-dark sm:text-base">
-                {item.v}
-              </p>
-            </div>
-          ))}
+          <div className="grid gap-4 sm:grid-cols-3">
+            {PILLARS.map(({ icon: Icon, tone, title, body }) => (
+              <article key={title} className="school-card p-5 sm:p-6">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${tone}`}><Icon size={22} /></span>
+                <h3 className="mt-5 font-display text-lg font-extrabold text-[#2F353B]">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-[#59636D]">{body}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>

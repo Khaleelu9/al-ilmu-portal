@@ -123,7 +123,7 @@ export default function Hero() {
 
               {/* floating schedule chip */}
               <div className="glass absolute -bottom-4 left-1/2 hidden -translate-x-1/2 rounded-full px-4 py-2 text-xs font-bold text-brand-blue-dark sm:block">
-                {weeklySchedule.length}-day learning week · 2 meals daily
+                Western education · Qur’an · Islamic studies
               </div>
             </div>
           </div>

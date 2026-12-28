@@ -11,22 +11,22 @@
  * 1. School identity
  * ------------------------------------------------------------------------ */
 export const schoolInfo = {
-  name: 'Al-Ilmu Wat-Taqwa Islamic Foundation',
+  name: 'AL-ILMU WAT-TAQWA ISLAMIC FOUNDATION',
   badgeName: 'Al-Ilmu Wat-Taquwa Schools',
-  nameArabic: 'مدرسة العلم والتقوى الإسلامية',
+  nameArabic: 'مؤسسة العلم والتقوى الإسلامية',
   nameHausa: 'Makarantar Musulunci',
   logo: `${import.meta.env.BASE_URL}logo.png`,
 
   motto: {
-    en: 'Acquisition of knowledge before implementation',
+    en: 'Acquisition of Knowledge Before Implementation',
     ha: 'Makarantar ilimi da aiki da shi',
     ar: 'العلم قبل العمل',
   },
 
   address: {
-    street: 'No. 24 Ahmadu Chanchangi Road, Kikinau / Phase 1',
-    area: 'Unguwar Muazu (near Tudun Wada West)',
-    city: 'Kaduna South, Kaduna State, Nigeria',
+    street: 'No. 24 Ahmed Chanchangi Road',
+    area: 'Kinkinau',
+    city: 'Kaduna, Nigeria',
     get full() {
       return `${this.street}, ${this.area}, ${this.city}`;
     },
@@ -35,8 +35,8 @@ export const schoolInfo = {
   phone: '0803 877 3488',
   phoneHref: 'tel:+2348038773488',
 
-  levelsOffered: ['Nursery', 'Primary', 'Junior Secondary (JSS 1 – JSS 3)'],
-  seniorSecondaryOffered: false, // There is NO Senior Secondary (SS).
+  levelsOffered: ['Nursery', 'Primary', 'Secondary (JSS 1 – SS 3)', 'Islamiyya', 'Tahfiz'],
+  seniorSecondaryOffered: true, // SS 1 – SS 3 sit inside SECTION C: SECONDARY.
 
   tagline: 'A disciplined Islamic foundation that pairs moral upbringing with solid Western education.',
 };
@@ -170,9 +170,19 @@ export const programs = [
     highlights: ['BECE preparation', 'CA + Exam grading', 'Islamiyya & Tahfiz', 'Civic & Creative Arts'],
     accent: '#D9532F',
   },
+  {
+    id: 'ss',
+    name: 'Senior Secondary (SS 1 – SS 3)',
+    nameArabic: 'المرحلة الثانوية',
+    ageRange: '15 – 17 years',
+    blurb: 'SS 1 to SS 3 carrying learners towards WAEC and JAMB with the same Islamic discipline that opens the day.',
+    highlights: ['WAEC & JAMB tracks', 'Science / Arts options', 'Tahfiz & Islamiyya', 'Career guidance'],
+    accent: '#059669',
+  },
 ];
 
-export const levelNote = 'Al-Ilmu Wat-Taqwa stops at JSS 3 — there is no Senior Secondary (SS) section.';
+export const levelNote =
+  'All five sections run under one central administration: Nursery, Primary, Secondary (JSS 1 – SS 3), Islamiyya and Tahfiz.';
 
 /* ---------------------------------------------------------------------------
  * 4. Feeding / meal policy (the plan is OPTIONAL)

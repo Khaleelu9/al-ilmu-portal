@@ -3,27 +3,73 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './context/AuthContext.jsx';
 import PublicLayout from './layouts/PublicLayout.jsx';
 import DashboardLayout from './layouts/DashboardLayout.jsx';
+import SetupGate from './components/common/SetupGate.jsx';
 
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
-
-import AdminDashboard from './pages/admin/AdminDashboard.jsx';
-import TeacherDashboard from './pages/teacher/TeacherDashboard.jsx';
-import StudentDashboard from './pages/student/StudentDashboard.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 
+import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import StudentsPage from './pages/admin/StudentsPage.jsx';
+import StudentProfilePage from './pages/admin/StudentProfilePage.jsx';
+import StaffPage from './pages/admin/StaffPage.jsx';
+import ClassesPage from './pages/admin/ClassesPage.jsx';
+
+/**
+ * Route guard.
+ *  - not signed in      → /login
+ *  - Supabase missing   → setup gate (the public site still works)
+ *  - wrong role         → a clear "not enabled" screen, never a silent 404
+ */
 function Protected({ children, allow }) {
-  const { isAuthenticated, role } = useAuth();
+  const { configured, isAuthenticated, initialising, role, signOut } = useAuth();
   const location = useLocation();
 
+  if (initialising) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-paper">
+        <p className="text-sm font-semibold text-ink-2">Checking your session…</p>
+      </div>
+    );
+  }
+
+  if (!configured) return <SetupGate />;
+
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
+
   if (allow && !allow.includes(role)) {
-    return <Navigate to={`/dashboard/${role}`} replace />;
+    return <RoleDenied role={role} onSignOut={signOut} />;
   }
+
   return children;
+}
+
+function RoleDenied({ role, onSignOut }) {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-paper px-4">
+      <div className="glass-panel w-full max-w-md rounded-2xl p-7 text-center">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-strong">
+          Signed in as {role || 'unknown role'}
+        </p>
+        <h1 className="mt-2 text-xl font-extrabold text-ink">This area is not enabled yet</h1>
+        <p className="mt-3 text-sm leading-relaxed text-ink-2">
+          Phase 1 opens the Central Administrator dashboard only. Teacher, Parent and Student
+          accounts arrive in a later phase.
+        </p>
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="mt-5 w-full rounded-xl bg-navy px-5 py-3 text-sm font-bold text-white transition hover:bg-navy-dark"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function App() {
@@ -35,29 +81,27 @@ export default function App() {
       </Route>
 
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-      {/* Role-based portal */}
+      {/* Central administrator portal — Phase 1 is admin-only */}
       <Route
         path="/dashboard"
         element={
-          <Protected>
+          <Protected allow={['admin']}>
             <DashboardLayout />
           </Protected>
         }
       >
-        <Route index element={<DashboardHomeRedirect />} />
-        <Route path="admin" element={<Protected allow={['admin']}><AdminDashboard /></Protected>} />
-        <Route path="teacher" element={<Protected allow={['teacher']}><TeacherDashboard /></Protected>} />
-        <Route path="student" element={<Protected allow={['student']}><StudentDashboard /></Protected>} />
+        <Route index element={<AdminDashboard />} />
+        <Route path="students" element={<StudentsPage />} />
+        <Route path="students/new" element={<StudentsPage mode="register" />} />
+        <Route path="students/:id" element={<StudentProfilePage />} />
+        <Route path="staff" element={<StaffPage />} />
+        <Route path="classes" element={<ClassesPage />} />
         <Route path="profile" element={<ProfilePage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
-}
-
-function DashboardHomeRedirect() {
-  const { role } = useAuth();
-  return <Navigate to={`/dashboard/${role || 'student'}`} replace />;
 }

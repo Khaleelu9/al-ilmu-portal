@@ -1,4 +1,4 @@
-import { CheckCircle2, GraduationCap, XCircle } from 'lucide-react';
+import { CheckCircle2, GraduationCap } from 'lucide-react';
 import SectionHeading from '../common/SectionHeading.jsx';
 import { programs, levelNote } from '../../data/mockData.js';
 
@@ -60,12 +60,12 @@ export default function Programs() {
           ))}
         </div>
 
-        {/* No SS callout */}
+        {/* Programme coverage note */}
         <div className="mx-auto mt-7 flex max-w-3xl items-start gap-3 rounded-2xl border border-brand-gold/50 bg-white/85 p-4 backdrop-blur-md sm:items-center sm:p-5">
-          <XCircle size={20} className="mt-0.5 shrink-0 text-brand-orange sm:mt-0" aria-hidden="true" />
+          <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-600 sm:mt-0" aria-hidden="true" />
           <div>
             <p className="font-display text-sm font-extrabold text-brand-blue-dark sm:text-base">
-              Please note: there is no Senior Secondary (SS).
+              One central administration for all five sections.
             </p>
             <p className="mt-0.5 text-sm text-slate-600">{levelNote}</p>
           </div>

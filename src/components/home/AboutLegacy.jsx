@@ -25,7 +25,7 @@ const PILLARS = [
   {
     icon: HandHeart,
     title: 'Discipline & character',
-    body: 'Punctuality, respect and responsibility are expected of every learner, from Nursery to JSS 3.',
+    body: 'Punctuality, respect and responsibility are expected of every learner, from Nursery to SS 3.',
     accent: 'text-amber-700 bg-amber-50 ring-amber-200',
   },
 ];
@@ -103,7 +103,7 @@ export default function AboutLegacy() {
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           {[
             { k: 'Levels offered', v: 'Nursery · Primary · JSS 1–3' },
-            { k: 'Senior Secondary', v: 'Not offered — we stop at JSS 3' },
+            { k: 'Senior Secondary', v: 'SS 1 – SS 3' },
             { k: 'Learning week', v: 'Monday to Sunday (split schedule)' },
           ].map((item) => (
             <div

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, LogIn } from 'lucide-react';
 import Logo from '../common/Logo.jsx';
+import ThemeToggle from '../common/ThemeToggle.jsx';
 import { schoolInfo } from '../../data/mockData.js';
 
 const LINKS = [
@@ -81,6 +82,8 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle compact variant="onDark" className="shrink-0" />
+
             <Link
               to="/login"
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-gold to-amber-500 px-3.5 py-2.5 text-[13px] font-bold text-brand-blue-dark shadow-[0_10px_24px_-12px_rgba(234,179,8,0.9)] transition hover:brightness-105 sm:px-4 sm:text-sm"

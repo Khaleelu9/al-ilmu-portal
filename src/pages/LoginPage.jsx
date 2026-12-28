@@ -1,253 +1,261 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  KeyRound,
-  GraduationCap,
-  Presentation,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
 
 import Logo from '../components/common/Logo.jsx';
+import ThemeToggle from '../components/common/ThemeToggle.jsx';
+import SetupGate from '../components/common/SetupGate.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { schoolInfo, demoAccounts } from '../data/mockData.js';
-import { handleLogoError, LOGO_PRIMARY } from '../lib/logo.js';
+import { requestPasswordReset } from '../services/auth.js';
+import { useToast } from '../components/common/Toast.jsx';
+import { schoolInfo } from '../data/mockData.js';
 
-const ROLES = [
-  { id: 'student', label: 'Student / Parent', icon: GraduationCap, hint: 'Results, attendance & timetable' },
-  { id: 'teacher', label: 'Teacher', icon: Presentation, hint: 'Attendance & CA/exam grades' },
-  { id: 'admin', label: 'Admin', icon: ShieldCheck, hint: 'Users, sessions & announcements' },
-];
-
+/**
+ * Central administrator sign-in — Supabase Auth email + password.
+ * No demo accounts: the only way in is a real provisioned account.
+ */
 export default function LoginPage() {
-  const { isAuthenticated, signIn } = useAuth();
+  const { configured, isAuthenticated, isAdmin, initialising, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
 
-  const [role, setRole] = useState('student');
-  const [identifier, setIdentifier] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [forgot, setForgot] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  if (isAuthenticated) {
+  if (!configured) return <SetupGate />;
+
+  if (!initialising && isAuthenticated) {
+    const from = location.state?.from;
+    if (isAdmin) return <Navigate to={from || '/dashboard'} replace />;
+    // Signed in but not the admin — App.jsx shows the RoleDenied screen.
     return <Navigate to="/dashboard" replace />;
   }
 
-  const selected = ROLES.find((r) => r.id === role);
-  const account = demoAccounts[role];
-
-  const handleDemoLogin = () => {
-    signIn(role);
-    const from = location.state?.from || `/dashboard/${role}`;
-    navigate(from, { replace: true });
-  };
-
-  const handleSubmit = (e) => {
+  async function handleSignIn(e) {
     e.preventDefault();
-    // Phase 1: no backend auth — validate the shape, then run the demo login.
-    if (!identifier.trim() || !password.trim()) {
-      setError('Enter your email/ID and password, or use the demo login below.');
-      return;
-    }
     setError('');
-    handleDemoLogin();
-  };
+    setBusy(true);
+    try {
+      const profile = await signIn(email, password);
+      if (profile && profile.role !== 'admin') {
+        setError(
+          'This account exists but is not the Central Administrator. Phase 1 only opens the admin portal.',
+        );
+        setBusy(false);
+        return;
+      }
+      toast.push('Welcome back.');
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  }
+
+  async function handleForgot(e) {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await requestPasswordReset(email);
+      setSent(true);
+      toast.push('Reset link sent — check your email.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
-    <div className="relative min-h-screen overflow-hidden gradient-page texture-dots">
-      <div className="pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-brand-sky/45 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 bottom-10 h-96 w-96 rounded-full bg-brand-gold/25 blur-3xl" />
+    <div className="gradient-page texture-dots relative flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="absolute right-4 top-4 z-10">
+        <ThemeToggle compact />
+      </div>
 
-      <div className="relative mx-auto flex min-h-screen flex-col px-4 py-6 sm:px-6 lg:px-8">
-        {/* back link */}
-        <Link
-          to="/"
-          className="inline-flex w-fit items-center gap-2 rounded-xl border border-white/30 bg-white/15 px-3.5 py-2 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/25"
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to site
-        </Link>
-
-        <div className="flex flex-1 items-center justify-center py-8">
-          <div className="w-full max-w-[440px]">
-            {/* Frosted login card */}
-            <div className="glass-strong rounded-[26px] p-5 sm:p-7">
-              {/* Brand */}
-              <div className="flex flex-col items-center text-center">
-                <span className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_16px_38px_-18px_rgba(3,20,36,0.8)] ring-2 ring-brand-gold/60">
-                  <img
-                    src={LOGO_PRIMARY}
-                    alt={`${schoolInfo.badgeName} crest`}
-                    onError={handleLogoError}
-                    className="h-full w-full object-contain"
-                  />
-                </span>
-
-                <h1 className="mt-4 font-display text-xl font-extrabold text-brand-blue-dark sm:text-2xl">
-                  School Portal
-                </h1>
-                <p className="arabic text-base text-brand-blue/80" lang="ar">
-                  {schoolInfo.nameArabic}
-                </p>
-                <p className="mt-1 text-[13px] font-semibold text-slate-500">
-                  {schoolInfo.badgeName}
-                </p>
-              </div>
-
-              {/* Role tabs */}
-              <div
-                role="tablist"
-                aria-label="Choose portal role"
-                className="mt-5 grid grid-cols-3 gap-1.5 rounded-2xl border border-white/60 bg-white/55 p-1.5 backdrop-blur-md"
-              >
-                {ROLES.map((r) => {
-                  const Icon = r.icon;
-                  const active = role === r.id;
-                  return (
-                    <button
-                      key={r.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => {
-                        setRole(r.id);
-                        setError('');
-                      }}
-                      className={`flex flex-col items-center gap-1 rounded-xl px-1.5 py-2.5 text-[11px] font-bold transition sm:text-xs ${
-                        active
-                          ? 'bg-gradient-to-br from-brand-blue to-brand-sky text-white shadow-[0_10px_22px_-12px_rgba(15,76,129,0.95)]'
-                          : 'text-slate-600 hover:bg-white/80'
-                      }`}
-                    >
-                      <Icon size={16} strokeWidth={2.3} aria-hidden="true" />
-                      <span className="leading-tight">{r.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="mt-3 text-center text-[12px] text-slate-500">{selected.hint}</p>
-
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3.5">
-                <Field
-                  id="identifier"
-                  label="Email or Student ID"
-                  type="text"
-                  value={identifier}
-                  onChange={setIdentifier}
-                  placeholder={account.email}
-                  autoComplete="username"
-                />
-
-                <Field
-                  id="password"
-                  label="Password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={setPassword}
-                  placeholder="••••••••"
-                  autoComplete="current-password"
-                  trailing={
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="rounded-md p-1 text-slate-400 transition hover:text-brand-blue"
-                    >
-                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
-                  }
-                />
-
-                <div className="flex items-center justify-between gap-3 text-[13px]">
-                  <label className="flex cursor-pointer items-center gap-2 text-slate-600">
-                    <input
-                      type="checkbox"
-                      checked={remember}
-                      onChange={(e) => setRemember(e.target.checked)}
-                      className="h-4 w-4 rounded border-slate-300 accent-[#0F4C81]"
-                    />
-                    Remember me
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setError('Password reset will go live with the backend (Phase 2).')
-                    }
-                    className="font-semibold text-brand-orange hover:underline"
-                  >
-                    Forgot password?
-                  </button>
-                </div>
-
-                {error && (
-                  <p className="rounded-xl bg-orange-50 px-3.5 py-2.5 text-[13px] font-medium text-brand-orange ring-1 ring-brand-orange/25">
-                    {error}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-brand-blue to-brand-sky px-5 py-3.5 text-sm font-bold text-white shadow-[0_16px_34px_-16px_rgba(15,76,129,0.95)] transition hover:brightness-110 sm:text-base"
-                >
-                  Sign in as {selected.label}
-                </button>
-              </form>
-
-              {/* Demo entry for Phase 1 testing */}
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-gold/70 bg-amber-50/80 px-5 py-3 text-sm font-extrabold text-amber-700 transition hover:bg-amber-50"
-              >
-                <KeyRound size={16} strokeWidth={2.5} aria-hidden="true" />
-                Demo login → {selected.label} dashboard
-              </button>
-
-              <p className="mt-3 text-center text-[11.5px] leading-snug text-slate-400">
-                Phase 1 uses mock accounts. No password is checked yet — the backend connects in
-                Phase 2.
-              </p>
-            </div>
-
-            <p className="mt-5 text-center text-[13px] text-white/75">
-              {schoolInfo.motto.en} ·{' '}
-              <a href={schoolInfo.phoneHref} className="font-bold text-brand-gold hover:underline">
-                {schoolInfo.phone}
-              </a>
+      <div className="glass-strong w-full max-w-md rounded-3xl p-6 sm:p-8">
+        <div className="flex items-center gap-3">
+          <Logo size={54} />
+          <div className="min-w-0">
+            <p className="truncate font-display text-base font-extrabold text-navy">
+              {schoolInfo.badgeName}
+            </p>
+            <p className="arabic truncate text-[13px] text-navy/85" lang="ar" dir="rtl">
+              {schoolInfo.nameArabic}
             </p>
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
 
-function Field({ id, label, type, value, onChange, placeholder, autoComplete, trailing }) {
-  return (
-    <div>
-      <label
-        htmlFor={id}
-        className="block text-[12px] font-bold uppercase tracking-[0.1em] text-slate-500"
-      >
-        {label}
-      </label>
-      <div className="relative mt-1.5">
-        <input
-          id={id}
-          type={type}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          className="w-full rounded-xl border border-white/70 bg-white/80 px-4 py-3 pr-10 text-sm text-slate-800 placeholder:text-slate-400 backdrop-blur-md transition outline-none focus:border-brand-sky focus:ring-2 focus:ring-brand-sky/35"
-        />
-        {trailing && <span className="absolute inset-y-0 right-2.5 flex items-center">{trailing}</span>}
+        <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-gold-tint px-3 py-1.5 text-[12px] font-extrabold uppercase tracking-wide text-gold-strong ring-1 ring-gold/40">
+          <ShieldCheck size={14} strokeWidth={2.6} aria-hidden="true" />
+          Central Administrator
+        </span>
+
+        <h1 className="mt-3 text-2xl font-extrabold text-ink">Sign in to the portal</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink-2">
+          One secure login for the whole school — students, staff, classes and sessions.
+        </p>
+
+        {error && (
+          <p
+            role="alert"
+            className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 ring-1 ring-rose-200"
+          >
+            {error}
+          </p>
+        )}
+
+        {forgot ? (
+          sent ? (
+            <div className="mt-5 rounded-xl bg-emerald-tint px-4 py-4 ring-1 ring-emerald/40">
+              <p className="text-sm font-bold text-emerald-strong">Reset link sent.</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">
+                Open the email and follow the link <strong>in this same browser</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setForgot(false);
+                  setSent(false);
+                }}
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-navy underline"
+              >
+                <ArrowLeft size={15} /> Back to sign in
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleForgot} className="mt-5 flex flex-col gap-4">
+              <label className="block">
+                <span className="mb-1.5 block text-[13px] font-bold text-ink">
+                  Administrator email
+                </span>
+                <span className="relative block">
+                  <Mail
+                    size={16}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    autoFocus
+                    autoComplete="email"
+                    placeholder="you@school.org"
+                    className="w-full rounded-xl border border-line bg-surface py-3 pl-10 pr-4 text-sm font-semibold text-ink outline-none transition focus:border-emerald"
+                  />
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full rounded-xl bg-navy px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-navy-dark disabled:opacity-60"
+              >
+                {busy ? 'Sending…' : 'Send reset link'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setForgot(false);
+                  setSent(false);
+                  setError('');
+                }}
+                className="inline-flex items-center justify-center gap-1.5 text-sm font-bold text-navy hover:underline"
+              >
+                <ArrowLeft size={15} /> Back to sign in
+              </button>
+            </form>
+          )
+        ) : (
+          <form onSubmit={handleSignIn} className="mt-5 flex flex-col gap-4">
+            <label className="block">
+              <span className="mb-1.5 block text-[13px] font-bold text-ink">Email</span>
+              <span className="relative block">
+                <Mail
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2"
+                  aria-hidden="true"
+                />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  placeholder="you@school.org"
+                  className="w-full rounded-xl border border-line bg-surface py-3 pl-10 pr-4 text-sm font-semibold text-ink outline-none transition focus:border-emerald"
+                />
+              </span>
+            </label>
+
+            <label className="block">
+              <span className="mb-1.5 flex items-center justify-between gap-2 text-[13px] font-bold text-ink">
+                Password
+                <button
+                  type="button"
+                  onClick={() => setForgot(true)}
+                  className="text-[12px] font-bold text-navy underline hover:text-emerald-strong"
+                >
+                  Forgot password?
+                </button>
+              </span>
+              <span className="relative block">
+                <Lock
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2"
+                  aria-hidden="true"
+                />
+                <input
+                  type={show ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  className="w-full rounded-xl border border-line bg-surface py-3 pl-10 pr-11 text-sm font-semibold text-ink outline-none transition focus:border-emerald"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShow((v) => !v)}
+                  aria-label={show ? 'Hide password' : 'Show password'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-ink-2 hover:bg-surface-2"
+                >
+                  {show ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="mt-1 w-full rounded-xl bg-navy px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-navy-dark disabled:opacity-60"
+            >
+              {busy ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+        )}
+
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-navy hover:underline"
+          >
+            <ArrowLeft size={15} /> Back to website
+          </Link>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-2">
+            <KeyRound size={14} className="text-emerald" aria-hidden="true" />
+            Supabase Auth
+          </span>
+        </div>
       </div>
     </div>
   );

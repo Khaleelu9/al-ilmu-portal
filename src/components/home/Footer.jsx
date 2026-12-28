@@ -87,7 +87,7 @@ export default function Footer() {
               </li>
               <li className="flex gap-3">
                 <GraduationCap size={17} className="mt-0.5 shrink-0 text-brand-sky-light" aria-hidden="true" />
-                <span>Nursery · Primary · JSS 1 – JSS 3 (no Senior Secondary)</span>
+                <span>Nursery · Primary · JSS 1 – SS 3 · Islamiyya · Tahfiz</span>
               </li>
               <li className="flex gap-3">
                 <CalendarCheck size={17} className="mt-0.5 shrink-0 text-brand-sky-light" aria-hidden="true" />

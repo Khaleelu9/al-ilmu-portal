@@ -2,8 +2,11 @@ import { handleLogoError, LOGO_PRIMARY } from '../../lib/logo.js';
 import { schoolInfo } from '../../data/mockData.js';
 
 /**
- * School badge with a graceful fallback: the official `public/logo.png`,
- * then the vector crest `public/logo.svg`, then a typographic monogram.
+ * School badge.
+ *
+ * The official `public/logo.png` is shown untouched: `object-contain` inside a
+ * padded white rounded box — never cropped to a circle, never distorted.
+ * `public/logo.svg` is the fallback, then a typographic monogram.
  */
 export default function Logo({ size = 44, className = '', showText = false, variant = 'light' }) {
   const light = variant === 'light';
@@ -11,14 +14,14 @@ export default function Logo({ size = 44, className = '', showText = false, vari
   return (
     <span className={`flex items-center gap-3 ${className}`}>
       <span
-        className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/95 shadow-[0_6px_18px_-6px_rgba(15,76,129,0.55)] ring-1 ring-white/60"
+        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-[0_6px_18px_-8px_rgba(10,29,51,0.55)] ring-1 ring-slate-200"
         style={{ width: size, height: size }}
       >
-        {/* monogram sits underneath so it shows if every image source fails */}
+        {/* monogram only appears if every image source fails */}
         <span
           aria-hidden="true"
-          className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-blue to-brand-sky font-extrabold text-white"
-          style={{ fontSize: Math.round(size / 2.4) }}
+          className="absolute flex items-center justify-center font-extrabold text-navy"
+          style={{ fontSize: Math.round(size / 2.6) }}
         >
           ع
         </span>
@@ -29,7 +32,7 @@ export default function Logo({ size = 44, className = '', showText = false, vari
           width={size}
           height={size}
           onError={handleLogoError}
-          className="relative h-full w-full object-contain p-[3px]"
+          className="relative h-full w-full object-contain"
         />
       </span>
 
@@ -37,15 +40,13 @@ export default function Logo({ size = 44, className = '', showText = false, vari
         <span className="flex min-w-0 flex-col leading-tight">
           <span
             className={`truncate font-display text-[15px] font-extrabold sm:text-base ${
-              light ? 'text-white' : 'text-brand-blue'
+              light ? 'text-white' : 'text-ink'
             }`}
           >
             {schoolInfo.badgeName}
           </span>
           <span
-            className={`arabic truncate text-[13px] ${
-              light ? 'text-white/75' : 'text-brand-blue/70'
-            }`}
+            className={`arabic truncate text-[13px] ${light ? 'text-white' : 'text-navy'}`}
             lang="ar"
           >
             {schoolInfo.nameArabic}

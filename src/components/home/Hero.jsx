@@ -61,8 +61,8 @@ export default function Hero() {
               </div>
 
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                {schoolInfo.tagline} Nursery, Primary and Junior Secondary (JSS 1 – JSS 3), with
-                Qur&apos;anic memorisation woven through every week.
+                {schoolInfo.tagline} Nursery, Primary, Secondary (JSS 1 – SS 3), Islamiyya and
+                Tahfiz, with Qur&apos;anic memorisation woven through every week.
               </p>
 
               {/* CTAs */}
@@ -104,12 +104,12 @@ export default function Hero() {
                   {schoolInfo.badgeName}
                 </p>
 
-                <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+                <div className="mt-5 grid grid-cols-2 gap-2 text-center">
                   {programs.map((p) => (
                     <div key={p.id} className="rounded-xl bg-white/12 px-1.5 py-2.5 ring-1 ring-white/20">
                       <GraduationCap size={15} className="mx-auto text-brand-gold" aria-hidden="true" />
                       <p className="mt-1 text-[11px] font-bold leading-tight text-white">
-                        {p.id === 'jss' ? 'JSS' : p.name}
+                        {p.id === 'jss' ? 'JSS 1 – JSS 3' : p.id === 'ss' ? 'SS 1 – SS 3' : p.name}
                       </p>
                     </div>
                   ))}
@@ -117,7 +117,7 @@ export default function Hero() {
 
                 <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/25 px-3 py-1.5 text-[11px] font-bold text-emerald-100 ring-1 ring-emerald-300/40">
                   <ShieldCheck size={13} aria-hidden="true" />
-                  No Senior Secondary — we stop at JSS 3
+                  JSS 1 – SS 3 · Islamiyya · Tahfiz
                 </div>
               </div>
 

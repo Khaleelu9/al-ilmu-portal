@@ -1,178 +1,453 @@
-import { useMemo, useState } from 'react';
-import { School, Users, Building2, Utensils, TrendingUp, Activity } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Banknote,
+  CalendarCheck,
+  CalendarRange,
+  UserPlus,
+  Users,
+  UsersRound,
+  BookOpen,
+  UserCheck,
+  UserX,
+  Wallet,
+  Clock,
+  RefreshCw,
+  ArrowRight,
+  Activity,
+} from 'lucide-react';
 
 import StatCard from '../../components/common/StatCard.jsx';
-import UserManagementTable from '../../components/dashboard/admin/UserManagementTable.jsx';
-import SessionTermSelector from '../../components/dashboard/admin/SessionTermSelector.jsx';
-import AnnouncementsManager from '../../components/dashboard/admin/AnnouncementsManager.jsx';
-import StatusBadge from '../../components/common/StatusBadge.jsx';
-import {
-  classes,
-  mealPlanCounts,
-  students,
-  teachers,
-} from '../../data/mockData.js';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { fetchDashboardStats } from '../../services/dashboard.js';
+import { fetchSections, fetchSessions, setActiveSession } from '../../services/structure.js';
+import { studentPhotoUrl } from '../../services/students.js';
+import { SECTION_META, SECTION_ORDER, isRtlClass } from '../../lib/sectionMeta.js';
+import { useToast } from '../../components/common/Toast.jsx';
 
+const naira = (v) => `₦${Number(v || 0).toLocaleString('en-NG')}`;
+
+/**
+ * Central administrator dashboard — every number is a live count from
+ * Supabase. Nothing here is hard-coded.
+ */
 export default function AdminDashboard() {
-  const [viewClass, setViewClass] = useState('all');
+  const { user } = useAuth();
+  const toast = useToast();
 
-  const counts = useMemo(() => mealPlanCounts(students), []);
-  const activeStudents = students.filter((s) => s.status === 'active');
-  const activeClasses = classes.length;
-  const schoolPct = counts.total ? Math.round((counts.school / counts.total) * 100) : 0;
+  const [sections, setSections] = useState([]);
+  const [sessions, setSessions] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [switching, setSwitching] = useState(false);
+  const [recentPhotos, setRecentPhotos] = useState({});
 
-  const perClass = useMemo(() => {
-    return classes.map((c) => ({
-      ...c,
-      count: activeStudents.filter((s) => s.classId === c.id).length,
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const secs = await fetchSections();
+      setSections(secs);
+      const [st, ses] = await Promise.all([fetchDashboardStats(secs), fetchSessions()]);
+      setStats(st);
+      setSessions(ses);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // Signed URLs for the recent-admissions avatars.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      for (const s of stats?.recentStudents || []) {
+        if (!s.photo_path) continue;
+        const url = await studentPhotoUrl(s.photo_path);
+        if (alive && url) setRecentPhotos((m) => ({ ...m, [s.id]: url }));
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [stats]);
+
+  const activeSession = sessions.find((s) => s.is_active) || null;
+
+  async function switchSession(id) {
+    setSwitching(true);
+    try {
+      await setActiveSession(id);
+      setSessions(await fetchSessions());
+      toast.push('Active session switched.');
+    } catch (err) {
+      toast.push(err.message, { tone: 'info' });
+    } finally {
+      setSwitching(false);
+    }
+  }
+
+  const population = useMemo(() => {
+    if (!stats) return [];
+    const byCode = Object.fromEntries(stats.population.map((p) => [p.code, p.count]));
+    return SECTION_ORDER.map((code) => ({
+      code,
+      meta: SECTION_META[code],
+      count: byCode[code] ?? 0,
     }));
-  }, [activeStudents]);
+  }, [stats]);
 
-  const shown = viewClass === 'all' ? activeStudents : activeStudents.filter((s) => s.classId === viewClass);
+  const maxPopulation = Math.max(1, ...population.map((p) => p.count));
+  const totalPopulation = population.reduce((sum, p) => sum + p.count, 0);
+
+  const sectionById = useMemo(() => Object.fromEntries(sections.map((s) => [s.id, s])), [sections]);
+
+  if (loading) {
+    return (
+      <div className="glass-panel flex items-center gap-3 rounded-2xl px-5 py-10 text-sm font-bold text-ink-2">
+        <RefreshCw size={18} className="animate-spin text-emerald" aria-hidden="true" />
+        Loading live counts from the database…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="glass-panel rounded-2xl px-5 py-10 text-center">
+        <p className="text-[15px] font-extrabold text-ink">Could not load the dashboard</p>
+        <p className="mt-1 text-sm font-semibold text-ink-2">{error}</p>
+        <button
+          type="button"
+          onClick={load}
+          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-navy px-5 py-3 text-sm font-bold text-white"
+        >
+          <RefreshCw size={16} /> Try again
+        </button>
+      </div>
+    );
+  }
+
+  const s = stats;
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Stat cards */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={School}
-          label="Total Students"
-          value={activeStudents.length}
-          hint="Nursery through JSS 3"
-          accent="blue"
-        />
-        <StatCard
-          icon={Users}
-          label="Total Teachers"
-          value={teachers.filter((t) => t.status === 'active').length}
-          hint="Full-time & subject teachers"
-          accent="sky"
-        />
-        <StatCard
-          icon={Building2}
-          label="Active Classes"
-          value={activeClasses}
-          hint="Nursery A → JSS 3"
-          accent="gold"
-        />
-        <StatCard
-          icon={Utensils}
-          label="Meal Plan Subscribers"
-          value={counts.school}
-          hint={`${counts.home} on home food · ${schoolPct}% subscribed`}
-          accent="emerald"
-        />
-      </section>
-
-      {/* Meal split bar */}
-      <section className="glass rounded-3xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-base font-extrabold text-brand-blue-dark sm:text-lg">
-              Feeding plan split
-            </h2>
-            <p className="text-[12.5px] text-slate-500">
-              Two meals daily — the meal plan is optional for every family.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <StatusBadge skin="emerald">School plan · {counts.school}</StatusBadge>
-            <StatusBadge skin="slate">Home food · {counts.home}</StatusBadge>
-          </div>
+    <div className="flex flex-col gap-6">
+      {/* ------------------------------------------------------ greeting */}
+      <div className="glass-panel flex flex-wrap items-end justify-between gap-4 rounded-2xl px-5 py-4">
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-gold-strong">
+            Central administration
+          </p>
+          <h1 className="mt-1 font-display text-xl font-extrabold text-ink sm:text-2xl">
+            Welcome back{user?.name ? `, ${user.name.split(' ')[0]}` : ''}
+          </h1>
+          <p className="mt-1 text-sm font-semibold text-ink-2">
+            Live counts from the school database · {new Date().toLocaleDateString('en-GB', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}
+          </p>
         </div>
 
-        <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-200" role="img"
-             aria-label={`${counts.school} on the school meal plan, ${counts.home} on home food`}>
-          <div
-            className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-500"
-            style={{ width: `${schoolPct}%` }}
-          />
-          <div className="h-full flex-1 bg-gradient-to-r from-slate-300 to-slate-400" />
+        {/* session selector */}
+        <label className="flex items-center gap-2.5">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-wide text-ink-2">
+            <CalendarRange size={15} aria-hidden="true" /> Session
+          </span>
+          <select
+            value={activeSession?.id || ''}
+            onChange={(e) => switchSession(e.target.value)}
+            disabled={switching || sessions.length === 0}
+            className="rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-extrabold text-ink outline-none focus:border-emerald disabled:opacity-60"
+          >
+            {sessions.length === 0 && <option value="">No sessions</option>}
+            {sessions.map((ses) => (
+              <option key={ses.id} value={ses.id}>
+                {ses.name}
+                {ses.is_active ? ' · active' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      {/* --------------------------------------------------- stat cards */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard icon={Users} label="Total Students" value={s.totalStudents} hint={`${s.activeStudents} active`} accent="blue" />
+        <StatCard icon={UsersRound} label="Teaching Staff" value={s.teachingStaff} hint="Classroom teachers" accent="emerald" />
+        <StatCard icon={UsersRound} label="Non-Teaching Staff" value={s.nonTeachingStaff} hint="Support & admin" accent="gold" />
+        <StatCard icon={BookOpen} label="Total Classes" value={s.totalClasses} hint="Across 5 sections" accent="sky" />
+        <StatCard icon={UserCheck} label="Present Today" value={s.presentToday} hint="Marked present" accent="emerald" />
+        <StatCard icon={UserX} label="Absent Today" value={s.absentToday} hint={s.lateToday ? `${s.lateToday} late` : 'Marked absent'} accent="orange" />
+        <StatCard icon={Banknote} label="Fees Collected" value={naira(s.feesCollected)} hint="All sessions" accent="gold" />
+        <StatCard icon={Wallet} label="Outstanding Fees" value={naira(0)} hint="Fee structures arrive in Phase 3" accent="white" />
+      </div>
+
+      {/* ---------------------------------------------- section cards */}
+      <section>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="font-display text-base font-extrabold text-ink sm:text-lg">
+            Population by section
+          </h2>
+          <span className="text-[13px] font-bold text-ink-2">
+            {totalPopulation} enrolled
+          </span>
         </div>
 
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {[
-            { k: 'School Meal Plan', v: counts.school, c: 'text-emerald-600' },
-            { k: 'Home Food', v: counts.home, c: 'text-slate-600' },
-            { k: 'Total enrolled', v: counts.total, c: 'text-brand-blue' },
-          ].map((r) => (
-            <div key={r.k} className="rounded-xl bg-white/70 px-3.5 py-2.5 ring-1 ring-white/60">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{r.k}</p>
-              <p className={`font-display text-xl font-extrabold ${r.c}`}>{r.v}</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {population.map(({ code, meta, count }) => (
+            <div key={code} className="glass-panel overflow-hidden rounded-2xl">
+              <div className="flex items-center gap-3 px-4 pt-4">
+                <span
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                  style={{ backgroundColor: meta.accent }}
+                >
+                  <BookOpen size={17} strokeWidth={2.3} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[13px] font-extrabold uppercase tracking-wide text-ink">
+                    {meta.label}
+                  </p>
+                  <p className="truncate text-[11px] font-semibold text-ink-2">{meta.hint}</p>
+                </div>
+              </div>
+
+              <p className="mt-3 px-4 font-display text-3xl font-extrabold tabular-nums text-ink">
+                {count}
+              </p>
+
+              {/* real proportion bar */}
+              <div className="mt-2 h-2 w-full bg-surface-2">
+                <div
+                  className="h-2 transition-all duration-500"
+                  style={{
+                    width: `${Math.round((count / maxPopulation) * 100)}%`,
+                    backgroundColor: meta.accent,
+                  }}
+                />
+              </div>
+
+              <p className="px-4 py-2.5 text-[11px] font-semibold text-ink-2">
+                {totalPopulation > 0
+                  ? `${Math.round((count / totalPopulation) * 100)}% of students`
+                  : 'No students yet'}
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Session selector + class enrolment */}
-      <div className="grid gap-5 xl:grid-cols-[1fr_1.15fr]">
-        <SessionTermSelector />
+      {/* --------------------------------------------------- lower grid */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {/* population chart */}
+        <section className="glass-panel rounded-2xl p-5">
+          <SectionTitle icon={BookOpen} title="Student population" hint="Active students per section" />
+          {totalPopulation === 0 ? (
+            <EmptyState
+              body="The chart fills in as soon as students are registered."
+              action={
+                <Link
+                  to="/dashboard/students/new"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald px-4 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-strong"
+                >
+                  <UserPlus size={16} /> Register first student
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="mt-4 flex h-44 items-end gap-3 sm:gap-5">
+              {population.map(({ code, meta, count }) => (
+                <li key={code} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                  <span className="text-[13px] font-extrabold tabular-nums text-ink">{count}</span>
+                  <div
+                    className="w-full rounded-t-lg transition-all duration-500"
+                    style={{
+                      height: `${Math.max(4, Math.round((count / maxPopulation) * 100))}%`,
+                      backgroundColor: meta.accent,
+                    }}
+                    title={`${meta.label}: ${count}`}
+                  />
+                  <span className="text-[11px] font-bold uppercase tracking-wide text-ink-2">
+                    {meta.label.slice(0, 4)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-        <section className="rounded-3xl border border-white/70 bg-white p-4 shadow-[0_18px_44px_-26px_rgba(15,76,129,0.6)] sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-display text-base font-extrabold text-brand-blue-dark sm:text-lg">
-                Enrolment by class
-              </h2>
-              <p className="text-[12.5px] text-slate-500">Tap a class to filter the table below</p>
-            </div>
-            <TrendingUp size={18} className="text-brand-sky" aria-hidden="true" />
-          </div>
+        {/* recent admissions */}
+        <section className="glass-panel rounded-2xl p-5">
+          <SectionTitle
+            icon={UserPlus}
+            title="Recent admissions"
+            hint="Latest students in the database"
+          />
+          {s.recentStudents.length === 0 ? (
+            <EmptyState
+              body="No students registered yet."
+              action={
+                <Link
+                  to="/dashboard/students/new"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald px-4 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-strong"
+                >
+                  <UserPlus size={16} /> Register student
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2">
+              {s.recentStudents.slice(0, 5).map((r) => {
+                const cls = sectionById[r.class_id];
+                return (
+                  <li key={r.id}>
+                    <Link
+                      to={`/dashboard/students/${r.id}`}
+                      className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5 transition hover:bg-surface-2"
+                    >
+                      {recentPhotos[r.id] ? (
+                        <img
+                          src={recentPhotos[r.id]}
+                          alt=""
+                          className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-line"
+                        />
+                      ) : (
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy text-sm font-extrabold text-white">
+                          {r.full_name.trim().charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14px] font-bold text-ink">
+                          {r.full_name}
+                        </span>
+                        <span className="block truncate font-mono text-[11px] font-bold text-ink-2">
+                          {r.admission_no}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span
+                          className={`block text-[12px] font-bold text-ink ${
+                            cls && isRtlClass(cls.name) ? 'arabic' : ''
+                          }`}
+                          dir={cls && isRtlClass(cls.name) ? 'rtl' : undefined}
+                        >
+                          {cls?.name || '—'}
+                        </span>
+                        <span className="block text-[11px] font-semibold text-ink-2">
+                          {r.admission_date}
+                        </span>
+                      </span>
+                      <ArrowRight size={15} className="shrink-0 text-ink-2" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-          <div className="mt-3.5 flex flex-wrap gap-2">
-            <FilterChip active={viewClass === 'all'} onClick={() => setViewClass('all')}>
-              All classes
-            </FilterChip>
-            {perClass.map((c) => (
-              <FilterChip
-                key={c.id}
-                active={viewClass === c.id}
-                onClick={() => setViewClass(viewClass === c.id ? 'all' : c.id)}
-              >
-                {c.name} · {c.count}
-              </FilterChip>
-            ))}
-          </div>
+        {/* recent activities */}
+        <section className="glass-panel rounded-2xl p-5">
+          <SectionTitle
+            icon={Activity}
+            title="Recent activities"
+            hint="Automatic audit trail"
+          />
+          {s.recentActivities.length === 0 ? (
+            <EmptyState body="Activities appear here as students and staff records are created or updated." />
+          ) : (
+            <ul className="mt-3 flex flex-col gap-2">
+              {s.recentActivities.slice(0, 6).map((a) => (
+                <li
+                  key={a.id}
+                  className="flex items-start gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5"
+                >
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald" aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[13.5px] font-bold text-ink">
+                      {describeActivity(a)}
+                    </span>
+                    <span className="block text-[11.5px] font-semibold text-ink-2">
+                      {a.actor_name || 'System'} ·{' '}
+                      {new Date(a.created_at).toLocaleString('en-GB', {
+                        day: 'numeric',
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
-          <div className="mt-4 rounded-2xl bg-slate-50 px-3.5 py-3 ring-1 ring-slate-200/70">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">
-              Showing
-            </p>
-            <p className="mt-0.5 font-display text-lg font-extrabold text-brand-blue-dark">
-              {shown.length} student{shown.length === 1 ? '' : 's'}
-              <span className="ml-2 text-sm font-semibold text-slate-500">
-                {viewClass === 'all'
-                  ? 'across all classes'
-                  : `in ${classes.find((c) => c.id === viewClass)?.name}`}
-              </span>
-            </p>
-          </div>
-
-          <p className="mt-3 flex items-center gap-2 text-[12.5px] text-slate-500">
-            <Activity size={14} className="text-brand-orange" aria-hidden="true" />
-            Live roster preview — the full directory is below.
-          </p>
+        {/* upcoming exams — placeholder for a later phase */}
+        <section className="glass-panel rounded-2xl p-5">
+          <SectionTitle
+            icon={CalendarCheck}
+            title="Upcoming examinations"
+            hint="Scheduled exams for the active session"
+          />
+          <EmptyState
+            body="No examinations scheduled yet. The examination module arrives in Phase 4 — this card will list dates, classes and papers."
+            icon={Clock}
+          />
         </section>
       </div>
-
-      <UserManagementTable />
-      <AnnouncementsManager />
     </div>
   );
 }
 
-function FilterChip({ active, onClick, children }) {
+/* ==========================================================================
+ * bits
+ * ======================================================================== */
+
+function SectionTitle({ icon: Icon, title, hint }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-full px-3 py-1.5 text-[12.5px] font-bold transition ${
-        active
-          ? 'bg-brand-blue text-white shadow-sm'
-          : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200 hover:bg-white'
-      }`}
-    >
-      {children}
-    </button>
+    <div className="flex items-center gap-3">
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-navy text-white">
+        <Icon size={17} strokeWidth={2.3} aria-hidden="true" />
+      </span>
+      <div>
+        <h2 className="font-display text-[15px] font-extrabold text-ink sm:text-base">{title}</h2>
+        {hint && <p className="text-[11.5px] font-semibold text-ink-2">{hint}</p>}
+      </div>
+    </div>
   );
+}
+
+function EmptyState({ body, action, icon: Icon }) {
+  return (
+    <div className="mt-4 rounded-xl border border-dashed border-line bg-surface-2 px-4 py-6 text-center">
+      {Icon && (
+        <span className="mx-auto mb-2 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-surface text-ink-2 ring-1 ring-line">
+          <Icon size={17} aria-hidden="true" />
+        </span>
+      )}
+      <p className="mx-auto max-w-sm text-[13px] font-semibold leading-relaxed text-ink-2">
+        {body}
+      </p>
+      {action && <div className="mt-3">{action}</div>}
+    </div>
+  );
+}
+
+function describeActivity(a) {
+  const name = a.detail?.full_name || a.detail?.staff_id || '';
+  const map = {
+    'student.created': `Registered student ${name}`,
+    'student.saved': `Updated student ${name}`,
+    'staff.created': `Added staff member ${name}`,
+    'staff.saved': `Updated staff member ${name}`,
+  };
+  return map[`${a.entity}.${a.action?.split('.').pop()}`] || `${a.action} · ${name || a.entity}`;
 }

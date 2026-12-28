@@ -18,7 +18,7 @@ export default function AdmissionCallout() {
                 eyebrow="Admissions"
                 title="Enrol your child at Al-Ilmu Wat-Taquwa"
                 titleArabic="التسجيل مفتوح"
-                description="Admissions are open for Nursery, Primary and JSS 1 – JSS 3 for the 2026/2027 session. Visit the school, call us, or sign in to the portal to begin."
+                description="Admissions are open for Nursery, Primary, JSS 1 – SS 3, Islamiyya and Tahfiz for the 2026/2027 session. Visit the school, call us, or sign in to the portal to begin."
               />
 
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
@@ -48,7 +48,7 @@ export default function AdmissionCallout() {
               </p>
               {[
                 { k: 'Levels', v: 'Nursery · Primary · JSS 1–3' },
-                { k: 'Senior Secondary', v: 'Not offered' },
+                { k: 'Senior Secondary', v: 'SS 1 – SS 3' },
                 { k: 'Meals', v: '2 cooked daily · plan optional' },
                 { k: 'Week', v: 'Mon–Fri Western · Sat–Sun Islamiyya' },
                 { k: 'Address', v: 'No. 24 Ahmadu Chanchangi Rd, Kaduna South' },

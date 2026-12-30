@@ -29,7 +29,7 @@ export default function AcademicCalendarSection() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-100 text-sky-700"><ClipboardList size={21} /></span>
-              <div><p className="text-xs font-extrabold uppercase tracking-widest text-[#59636D]">Selected term</p><h3 className="mt-1 font-display text-xl font-extrabold text-[#2F353B]">{activeName}</h3></div>
+              <div><h3 className="mt-1 font-display text-xl font-extrabold text-[#2F353B]">{activeName}</h3></div>
             </div>
             <span className="rounded-full bg-[#DCFCE7] px-3 py-1.5 text-xs font-bold text-[#166534] ring-1 ring-[#BBF7D0]">Dates to be confirmed</span>
           </div>

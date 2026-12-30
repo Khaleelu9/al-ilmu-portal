@@ -117,3 +117,85 @@
   .public-site .school-card, .public-site .school-button-primary, .public-site .school-button-outline { transition: none; }
   .public-site .school-card:hover, .public-site .school-button-primary:hover, .public-site .school-button-outline:hover { transform: none; }
 }
+
+
+/* Homepage quality pass: consistent palette, alignment, motion and accessibility. */
+.public-site {
+  overflow-x: clip;
+  background: #FAF9F6;
+  color: #2F353B;
+}
+.public-site *, .public-site *::before, .public-site *::after { box-sizing: border-box; }
+.public-site .school-section, .public-site .school-section-white { scroll-margin-top: 5.5rem; }
+.public-site .school-section-white { background: #FFFFFF; }
+.public-site .school-muted,
+.public-site .school-card p,
+.public-site .school-calendar-card p { color: #59636D; font-weight: 500; }
+.public-site .school-kicker { color: #0284C7; }
+.public-site .school-icon-blue { background: #E0F2FE; color: #036B9A; }
+.public-site .school-icon-green { background: #DCFCE7; color: #166534; }
+.public-site .school-button-primary,
+.public-site .school-button-outline,
+.public-site a[class*="rounded-xl"][class*="bg-[#0EA5E9]"],
+.public-site button[class*="bg-[#0EA5E9]"] {
+  white-space: nowrap;
+}
+.public-site .school-button-primary {
+  background: #38BDF8;
+  color: #2F353B;
+  box-shadow: 0 10px 22px -13px rgba(14,165,233,.42);
+}
+.public-site .school-button-primary:hover {
+  background: #0EA5E9;
+  color: #FFFFFF;
+  box-shadow: 0 14px 26px -13px rgba(14,165,233,.48);
+}
+.public-site .school-button-outline { white-space: nowrap; }
+.public-site .school-hero {
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(14,165,233,.18), transparent 42%),
+    radial-gradient(ellipse at 12% 92%, rgba(21,128,61,.14), transparent 40%),
+    linear-gradient(135deg, #2F353B 0%, #3F464E 100%);
+}
+.public-site .school-card,
+.public-site .school-button-primary,
+.public-site .school-button-outline,
+.public-site .school-nav,
+.public-site .school-calendar-card {
+  transition-duration: .18s;
+  transition-timing-function: ease-out;
+}
+.public-site .school-card:hover { transform: translateY(-2px); }
+.public-site .school-nav { background: rgba(255,255,255,.94); }
+.public-site .school-calendar-card {
+  border-color: #D8DEE3;
+  background: #FFFFFF;
+}
+.public-site .school-calendar-card .text-slate-400 { color: #59636D; }
+.public-site .school-card .text-slate-100 { color: #E5E9EC; }
+.public-site blockquote {
+  padding-left: .72em;
+  text-indent: -.72em;
+}
+.public-site :focus-visible {
+  outline: 3px solid #15803D;
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+.public-site img {
+  display: block;
+  max-width: 100%;
+}
+.public-site .school-gallery-media {
+  aspect-ratio: 16 / 10;
+  min-height: 12rem;
+}
+.public-site .school-gallery-media > * { transition: opacity .18s ease-out, transform .18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .public-site *, .public-site *::before, .public-site *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

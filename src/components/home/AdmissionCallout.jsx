@@ -21,7 +21,7 @@ export default function AdmissionCallout() {
               <h2 className="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-tight sm:text-4xl">Start a conversation about your child’s education.</h2>
               <p className="mt-4 max-w-xl text-base leading-7 text-slate-200">Speak directly with the school to learn about class availability, requirements, fees and the admission process.</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <a href={schoolInfo.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0EA5E9] px-5 py-3.5 text-sm font-extrabold text-white transition hover:bg-sky-600"><Phone size={17} /> Call {schoolInfo.phone} <ArrowRight size={16} /></a>
+                <a href={schoolInfo.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#38BDF8] px-5 py-3.5 text-sm font-extrabold text-[#2F353B] transition hover:bg-sky-600"><Phone size={17} /> Call {schoolInfo.phone} <ArrowRight size={16} /></a>
                 <Link to="/login" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/15"><UserRoundCheck size={17} /> Portal Login</Link>
               </div>
             </div>

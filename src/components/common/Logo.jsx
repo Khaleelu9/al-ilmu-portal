@@ -14,7 +14,7 @@ export default function Logo({ size = 44, className = '', showText = false, vari
   return (
     <span className={`flex items-center gap-3 ${className}`}>
       <span
-        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white p-2 shadow-[0_6px_18px_-8px_rgba(10,29,51,0.55)] ring-1 ring-slate-200"
+        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white p-2 text-navy shadow-[0_6px_18px_-8px_rgba(10,29,51,0.55)] ring-1 ring-slate-200"
         style={{ width: size, height: size }}
       >
         {/* monogram only appears if every image source fails */}

@@ -1,36 +1,34 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, LogIn } from 'lucide-react';
-import Logo from '../common/Logo.jsx';
-import ThemeToggle from '../common/ThemeToggle.jsx';
-import { schoolInfo } from '../../data/mockData.js';
 
+import Logo from '../common/Logo.jsx';
+import { IDENTITY, anchorTo } from '../../lib/siteIdentity.js';
+
+/**
+ * Sticky frosted-glass navbar for the public homepage.
+ *
+ * - Left  : school logo + "Al-Ilmu Wat-Taqwa" / "Islamic Foundation"
+ * - Center: Home · About · Academics · Calendar · Admissions · Contact
+ * - Right : green Apply + sky-blue Portal Login (white text on both)
+ *
+ * There is deliberately NO AR/EN language toggle and no theme toggle here —
+ * the public homepage is a fixed, high-contrast light design.
+ */
 const LINKS = [
   { label: 'Home', href: '#home' },
-  { label: 'About & Legacy', href: '#about' },
-  { label: 'Programs', href: '#programs' },
-  { label: 'Schedule', href: '#schedule' },
-  { label: 'Feeding', href: '#feeding' },
+  { label: 'About', href: '#about' },
+  { label: 'Academics', href: '#academics' },
+  { label: 'Calendar', href: '#calendar' },
+  { label: 'Admissions', href: '#admissions' },
   { label: 'Contact', href: '#contact' },
 ];
 
-/**
- * Sticky glass navbar. Transparent over the hero, frosted once the page
- * scrolls, with a full-screen mobile sheet.
- */
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const location = useLocation();
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  // Close the mobile sheet whenever the route changes.
+  // Close the mobile drawer whenever the route changes.
   useEffect(() => setOpen(false), [location]);
 
   useEffect(() => {
@@ -40,93 +38,112 @@ export default function Navbar() {
     };
   }, [open]);
 
-  const go = (href) => {
-    // The navbar only renders on the landing page, so the section is always
-    // present — smooth-scroll to it. (Never touch window.location.hash here:
-    // the router owns the hash, so writing to it would hijack navigation.)
-    const el = document.querySelector(href);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-50">
-      <div
-        className={`transition-all duration-300 ${
-          scrolled ? 'glass-dark shadow-[0_10px_30px_-16px_rgba(6,30,52,0.8)]' : 'bg-transparent'
-        }`}
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm">
+      <nav
+        aria-label="Main"
+        className="mx-auto flex min-h-[72px] max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8"
       >
-        <nav className="mx-auto flex h-[68px] max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Brand block */}
+        <a
+          href="#home"
+          onClick={anchorTo('home')}
+          className="flex min-w-0 items-center gap-3 whitespace-nowrap"
+        >
+          <Logo size={42} />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="font-display text-[15px] font-extrabold text-[#1F2937] sm:text-[17px]">
+              {IDENTITY.nameShort}
+            </span>
+            <span className="text-[11px] font-medium tracking-wide text-[#4B5563] sm:text-xs">
+              Islamic Foundation
+            </span>
+          </span>
+        </a>
+
+        {/* Center links (desktop) */}
+        <ul className="hidden items-center gap-1 lg:flex">
+          {LINKS.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                onClick={anchorTo(link.href.slice(1))}
+                className="relative rounded-lg px-3 py-2 text-[13.5px] font-semibold text-[#374151] transition-colors after:absolute after:-bottom-0.5 after:left-1/2 after:h-0.5 after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-sky-600 after:transition-all after:duration-200 hover:text-sky-700 hover:after:w-3/4 focus-visible:text-sky-700"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        {/* Action buttons (desktop / tablet) */}
+        <div className="hidden items-center gap-2.5 sm:flex">
           <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              go('#home');
-            }}
-            className="min-w-0"
+            href="#admissions"
+            onClick={anchorTo('admissions')}
+            className="inline-flex items-center rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-green-800 hover:shadow-md"
           >
-            <Logo size={42} showText variant="light" />
+            Apply
           </a>
+          <Link
+            to="/login"
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sky-700 hover:shadow-md"
+          >
+            <LogIn size={16} strokeWidth={2.5} aria-hidden="true" />
+            Portal Login
+          </Link>
+        </div>
 
-          <ul className="hidden items-center gap-1 lg:flex">
-            {LINKS.map((link) => (
-              <li key={link.href}>
-                <button
-                  type="button"
-                  onClick={() => go(link.href)}
-                  className="rounded-lg px-3 py-2 text-[13.5px] font-semibold text-white/85 transition hover:bg-white/15 hover:text-white"
-                >
-                  {link.label}
-                </button>
-              </li>
-            ))}
-          </ul>
+        {/* Hamburger */}
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          aria-expanded={open}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#1F2937] transition hover:border-sky-300 hover:text-sky-700 lg:hidden"
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </nav>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle compact variant="onDark" className="shrink-0" />
-
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-gold to-amber-500 px-3.5 py-2.5 text-[13px] font-bold text-brand-blue-dark shadow-[0_10px_24px_-12px_rgba(234,179,8,0.9)] transition hover:brightness-105 sm:px-4 sm:text-sm"
-            >
-              <LogIn size={16} strokeWidth={2.5} aria-hidden="true" />
-              Portal Login
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => setOpen((v) => !v)}
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-white backdrop-blur-md transition hover:bg-white/25 lg:hidden"
-            >
-              {open ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </nav>
-      </div>
-
-      {/* Mobile sheet */}
+      {/* Mobile drawer */}
       {open && (
-        <div className="glass-dark border-t border-white/15 lg:hidden">
-          <ul className="mx-auto flex max-w-[1400px] flex-col gap-1 px-4 py-4 sm:px-6">
+        <div className="animate-menu-in border-t border-slate-200/80 bg-white/98 backdrop-blur-md lg:hidden">
+          <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
             {LINKS.map((link) => (
               <li key={link.href}>
-                <button
-                  type="button"
-                  onClick={() => go(link.href)}
-                  className="w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-white/90 transition hover:bg-white/15"
+                <a
+                  href={link.href}
+                  onClick={(e) => {
+                    anchorTo(link.href.slice(1))(e);
+                    close();
+                  }}
+                  className="block rounded-xl px-4 py-3 text-[15px] font-semibold text-[#374151] transition hover:bg-sky-50 hover:text-sky-700"
                 >
                   {link.label}
-                </button>
+                </a>
               </li>
             ))}
-            <li className="mt-2 border-t border-white/15 pt-3">
-              <p className="px-4 text-[11px] font-bold uppercase tracking-[0.16em] text-white/50">
-                {schoolInfo.badgeName}
-              </p>
-              <p className="arabic px-4 pt-1 text-sm text-white/75" lang="ar">
-                {schoolInfo.nameArabic}
-              </p>
+            <li className="mt-3 flex flex-col gap-2.5 border-t border-slate-200/80 pt-4 sm:flex-row">
+              <a
+                href="#admissions"
+                onClick={(e) => {
+                  anchorTo('admissions')(e);
+                  close();
+                }}
+                className="inline-flex flex-1 items-center justify-center rounded-xl bg-green-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-green-800"
+              >
+                Apply
+              </a>
+              <Link
+                to="/login"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-sky-700"
+              >
+                <LogIn size={16} strokeWidth={2.5} aria-hidden="true" />
+                Portal Login
+              </Link>
             </li>
           </ul>
         </div>

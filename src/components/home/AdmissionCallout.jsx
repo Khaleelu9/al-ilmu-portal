@@ -15,7 +15,6 @@ export default function AdmissionCallout() {
         <div className="relative overflow-hidden rounded-[2rem] bg-[#2F353B] text-white shadow-xl">
           <div className="relative grid gap-10 p-6 sm:p-9 lg:grid-cols-[1.05fr_.95fr] lg:p-12">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[.18em] text-sky-300">Admissions and enquiries</p>
               <h2 className="mt-4 max-w-2xl font-display text-3xl font-extrabold leading-tight sm:text-4xl">Start a conversation about your child’s education.</h2>
               <p className="mt-4 max-w-xl text-base leading-7 text-slate-200">Speak directly with the school to learn about class availability, requirements, fees and the admission process.</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">

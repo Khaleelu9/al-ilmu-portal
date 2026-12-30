@@ -199,3 +199,68 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Sliding tab controls */
+.public-site .school-tabs {
+  --tab-count: 3;
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  gap: .2rem;
+  padding: .28rem;
+  border: 1px solid #D8DEE3;
+  border-radius: 1rem;
+  background: #F1F3F5;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.public-site .school-tabs::-webkit-scrollbar { display: none; }
+.public-site .school-tab {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  border-radius: .75rem;
+  padding: .7rem .95rem;
+  color: #59636D;
+  font-size: .84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color .2s ease;
+}
+.public-site .school-tab.is-active { color: #2F353B; }
+.public-site .school-tabs-indicator {
+  position: absolute;
+  z-index: 0;
+  top: .28rem;
+  bottom: .28rem;
+  left: .28rem;
+  width: calc((100% - .56rem - .4rem) / 3);
+  border: 1px solid rgba(14,165,233,.24);
+  border-radius: .75rem;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(47,53,59,.09);
+  transition: transform .24s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.public-site .school-tabs-indicator-general { transform: translateX(100%); }
+.public-site .school-tabs-indicator-islamic { transform: translateX(200%); }
+.public-site .school-tabs-indicator-term-1 { transform: translateX(100%); }
+.public-site .school-tabs-indicator-term-2 { transform: translateX(200%); }
+.public-site .school-tabs:has(.school-tabs-indicator-term-0) { --tab-count: 3; }
+.public-site .school-tabs:has(.school-tabs-indicator-term-0) .school-tabs-indicator { width: calc((100% - .56rem - .4rem) / 3); }
+.public-site .school-tabs:has(.school-tabs-indicator-all) { --tab-count: 3; }
+.public-site .school-tabs:has(.school-tabs-indicator-all) .school-tabs-indicator { width: calc((100% - .56rem - .4rem) / 3); }
+.public-site .school-tabs:has(.school-tabs-indicator-general) .school-tabs-indicator { width: calc((100% - .56rem - .4rem) / 3); }
+.public-site .school-tabs:has(.school-tabs-indicator-islamic) .school-tabs-indicator { width: calc((100% - .56rem - .4rem) / 3); }
+.public-site .school-tabs-indicator-all { transform: translateX(0); }
+.public-site .school-tabs-indicator-general { transform: translateX(100%); }
+.public-site .school-tabs-indicator-islamic { transform: translateX(200%); }
+.public-site .school-nav + .fixed { backdrop-filter: blur(2px); }
+@media (max-width: 420px) {
+  .public-site .school-tab { padding: .65rem .7rem; font-size: .76rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-site .school-tabs-indicator, .public-site .school-tab { transition: none; }
+}

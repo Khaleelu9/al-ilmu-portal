@@ -264,3 +264,32 @@
 @media (prefers-reduced-motion: reduce) {
   .public-site .school-tabs-indicator, .public-site .school-tab { transition: none; }
 }
+
+/* Clean public homepage direction: white, cool ash, dark ash, sky blue and green. */
+.public-site, .public-site .school-section { background: #FFFFFF; }
+.public-site .school-section-ash { background: #2F353B; color: #FFFFFF; }
+.public-site .school-section-white { background: #F3F4F6; }
+.public-site .school-hero { background: #2F353B; }
+.public-site .school-hero::before, .public-site .school-hero-glow, .public-site .blur-3xl { display: none !important; }
+.public-site .school-kicker { display: none !important; }
+.public-site .school-display { letter-spacing: normal; }
+.public-site .school-card { box-shadow: 0 2px 12px rgba(47,53,59,.06); }
+.public-site #about .school-card, .public-site #schedule .school-card {
+  border-color: transparent; background: transparent; box-shadow: none; transform: none;
+}
+.public-site #admissions .relative.grid > div:nth-child(2) {
+  border: 0; background: transparent; box-shadow: none; backdrop-filter: none; padding: 0;
+}
+.public-site #admissions .relative.grid > div:nth-child(2) ol li > span:first-child { display: none; }
+.public-site #admissions .relative.grid > div:nth-child(2) ol li { gap: 0; }
+.public-site #programs article > div.absolute { display: none; }
+.public-site .school-button-primary svg:last-child { display: none; }
+.public-site .school-frost { background: rgba(255,255,255,.10); box-shadow: none; }
+.public-site .school-nav { background: rgba(255,255,255,.97); }
+.public-site .school-calendar-card { background: #F3F4F6; }
+.public-site .school-gallery-media { background: #F3F4F6 !important; }
+.public-site .school-gallery-media > div { border-color: #D8DEE3; }
+.public-site .school-gallery-media > span { box-shadow: none; }
+.public-site .school-button-primary, .public-site .school-button-outline { box-shadow: none; }
+.public-site .school-button-primary:hover, .public-site .school-button-outline:hover, .public-site .school-card:hover { transform: none; }
+@media (prefers-reduced-motion: no-preference) { .public-site section { animation: none !important; } }

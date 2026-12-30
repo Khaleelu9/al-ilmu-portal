@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, LogIn, ChevronDown } from 'lucide-react';
+import { Menu, X, LogIn } from 'lucide-react';
 import Logo from '../common/Logo.jsx';
 
 const LINKS = [
@@ -70,7 +70,7 @@ export default function Navbar() {
         <div className="mx-auto flex max-w-[1400px] flex-col gap-1">
           {LINKS.map((link, index) => (
             <button ref={index === 0 ? firstLink : null} key={link.href} type="button" tabIndex={open ? 0 : -1} onClick={() => go(link.href)} className="flex items-center justify-between rounded-xl px-4 py-3 text-left font-semibold text-[#3F464E] hover:bg-sky-50">
-              {link.label}<ChevronDown size={15} className="-rotate-90 text-slate-400" />
+              {link.label}
             </button>
           ))}
           <Link to="/login" tabIndex={open ? 0 : -1} className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-bold text-[#2F353B]"><LogIn size={17} /> Portal Login</Link>

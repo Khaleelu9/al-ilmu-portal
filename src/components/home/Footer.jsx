@@ -16,7 +16,6 @@ export default function Footer() {
   const year = new Date().getFullYear();
   return (
     <footer id="contact" className="relative overflow-hidden bg-[#252B31] text-white">
-      <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl" />
       <div className="relative mx-auto max-w-[1400px] px-4 pb-8 pt-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.2fr_.8fr_1fr]">
           <div>

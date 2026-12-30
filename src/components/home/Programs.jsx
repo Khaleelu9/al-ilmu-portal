@@ -22,11 +22,11 @@ export default function Programs() {
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {PROGRAMS.map(({ icon: Icon, title, arabic, tag, tone, body }, index) => (
             <article key={title} className="school-card group relative overflow-hidden p-6">
-              <div className="absolute right-5 top-5 text-4xl font-black text-slate-100 transition group-hover:text-sky-50">{String(index + 1).padStart(2, '0')}</div>
+              <div className="absolute right-5 top-5 text-4xl font-black text-[#E5E9EC] transition group-hover:text-[#D8DEE3]">{String(index + 1).padStart(2, '0')}</div>
               <span className={`relative flex h-14 w-14 items-center justify-center rounded-2xl ${tone}`}><Icon size={25} strokeWidth={2} /></span>
               <p className={`mt-5 text-[11px] font-extrabold uppercase tracking-[.15em] ${tone.includes('green') ? 'text-[#15803D]' : 'text-[#0284C7]'}`}>{tag}</p>
               <h3 className="mt-2 font-display text-xl font-extrabold text-[#2F353B]">{title}</h3>
-              <p className="arabic mt-1 text-base font-semibold text-[#64748B]" lang="ar">{arabic}</p>
+              <p className="arabic mt-1 text-base font-semibold text-[#59636D]" lang="ar">{arabic}</p>
               <p className="mt-4 text-sm leading-6 text-[#59636D]">{body}</p>
               <div className={`mt-6 h-1 w-12 rounded-full ${tone.includes('green') ? 'bg-[#16A34A]' : 'bg-[#38BDF8]'} transition-all group-hover:w-20`} />
             </article>

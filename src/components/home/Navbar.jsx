@@ -48,7 +48,7 @@ export default function Navbar() {
             <Link to="/login" className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-[#2F353B] transition hover:border-sky-300 hover:bg-sky-50 sm:inline-flex">
               <LogIn size={16} /> Portal Login
             </Link>
-            <button type="button" onClick={() => go('#admissions')} className="hidden rounded-xl bg-[#0EA5E9] px-4 py-2.5 text-sm font-extrabold text-white shadow-sm transition hover:bg-sky-600 md:inline-flex">
+            <button type="button" onClick={() => go('#admissions')} className="hidden rounded-xl bg-[#38BDF8] px-4 py-2.5 text-sm font-extrabold text-[#2F353B] shadow-sm transition hover:bg-sky-600 md:inline-flex">
               Enquire now
             </button>
             <button type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#2F353B] lg:hidden">
@@ -69,7 +69,7 @@ export default function Navbar() {
             <Link to="/login" className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-bold text-[#2F353B]">
               <LogIn size={17} /> Portal Login
             </Link>
-            <button type="button" onClick={() => go('#admissions')} className="rounded-xl bg-[#0EA5E9] px-4 py-3 font-extrabold text-white">
+            <button type="button" onClick={() => go('#admissions')} className="rounded-xl bg-[#38BDF8] px-4 py-3 font-extrabold text-[#2F353B]">
               Enquire about admission
             </button>
           </div>

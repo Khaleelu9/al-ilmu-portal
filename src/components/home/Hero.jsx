@@ -16,7 +16,7 @@ export default function Hero() {
       <div className="school-hero-glow -right-24 bottom-0 bg-green-500" />
       <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.12fr_.88fr] lg:px-8 lg:pb-24 lg:pt-20">
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold tracking-wide text-sky-100 backdrop-blur-md">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold tracking-wide text-white backdrop-blur-md">
             <Sparkles size={14} className="text-sky-300" />
             ISLAMIC VALUES · ACADEMIC EXCELLENCE · CHARACTER
           </div>
@@ -26,7 +26,7 @@ export default function Hero() {
             {schoolInfo.name}
           </h1>
           <p className="arabic mt-4 text-2xl font-bold text-white sm:text-3xl" lang="ar">{schoolInfo.nameArabic}</p>
-          <p className="mt-2 text-sm font-bold tracking-wide text-sky-200 sm:text-base">{schoolInfo.nameHausa}</p>
+          <p className="mt-2 text-sm font-bold tracking-wide text-sky-100 sm:text-base">{schoolInfo.nameHausa}</p>
 
           <div className="mt-7 max-w-2xl border-l-2 border-sky-400 pl-4">
             <p className="text-xs font-extrabold uppercase tracking-[.18em] text-sky-300">Our guiding motto</p>

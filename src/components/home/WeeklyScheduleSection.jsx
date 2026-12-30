@@ -1,9 +1,9 @@
 import { BookOpen, BookOpenCheck, GraduationCap, MoonStar } from 'lucide-react';
 
 const PILLARS = [
-  { icon: GraduationCap, number: '01', title: 'General education', tone: 'school-icon-blue', body: 'A structured academic programme supports learners from the early years through secondary education.' },
-  { icon: BookOpenCheck, number: '02', title: 'Qur’an and Tahfiz', tone: 'school-icon-green', body: 'Qur’anic learning and memorisation are an important part of the foundation’s educational approach.' },
-  { icon: MoonStar, number: '03', title: 'Islamiyya studies', tone: 'school-icon-green', body: 'Islamic studies complement general education and help learners build a sound foundation in their faith.' },
+  { icon: GraduationCap, title: 'General education', tone: 'school-icon-blue', body: 'A structured academic programme supports learners from the early years through secondary education.' },
+  { icon: BookOpenCheck, title: 'Qur’an and Tahfiz', tone: 'school-icon-green', body: 'Qur’anic learning and memorisation are an important part of the foundation’s educational approach.' },
+  { icon: MoonStar, title: 'Islamiyya studies', tone: 'school-icon-green', body: 'Islamic studies complement general education and help learners build a sound foundation in their faith.' },
 ];
 
 export default function WeeklyScheduleSection() {
@@ -12,17 +12,14 @@ export default function WeeklyScheduleSection() {
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <p className="school-kicker">How learning comes together</p>
-          <h2 className="school-display mt-3 font-display text-3xl font-extrabold sm:text-4xl">Three strands. One educational purpose.</h2>
+          <h2 className="school-display mt-3 font-display text-3xl font-extrabold sm:text-4xl">General education and Islamic learning.</h2>
           <p className="school-muted mt-4 text-base leading-7">The learning programme combines general education, Qur’anic memorisation and Islamic studies. This section explains the approach rather than publishing a fixed timetable.</p>
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {PILLARS.map(({ icon: Icon, number, title, tone, body }) => (
+          {PILLARS.map(({ icon: Icon, title, tone, body }) => (
             <article key={title} className="school-card p-6 sm:p-7">
-              <div className="flex items-start justify-between">
-                <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${tone}`}><Icon size={25} /></span>
-                <span className="font-display text-3xl font-extrabold text-slate-100">{number}</span>
-              </div>
+              <span className={`flex h-14 w-14 items-center justify-center rounded-2xl ${tone}`}><Icon size={25} /></span>
               <h3 className="mt-6 font-display text-xl font-extrabold text-[#2F353B]">{title}</h3>
               <p className="mt-3 text-sm leading-7 text-[#59636D]">{body}</p>
             </article>

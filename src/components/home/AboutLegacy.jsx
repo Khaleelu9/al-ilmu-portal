@@ -12,7 +12,6 @@ export default function AboutLegacy() {
     <section id="about" className="school-section scroll-mt-20 py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="school-section-heading">
-          <p className="school-kicker">About the foundation</p>
           <h2 className="school-display mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">Education that develops knowledge and character.</h2>
           <p className="school-muted mt-4 text-base leading-7 sm:text-lg">
             {schoolInfo.name} was established around a simple principle: knowledge should be acquired and put into practice. Its approach brings Islamic learning and general education together.

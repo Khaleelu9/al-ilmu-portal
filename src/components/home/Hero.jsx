@@ -14,7 +14,7 @@ export default function Hero() {
     <section id="home" className="school-hero scroll-mt-20">
       <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.12fr_.88fr] lg:px-8 lg:pb-24 lg:pt-20">
         <div className="relative z-10">
-          <h1 className="mt-3 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-[-.04em] text-white sm:text-5xl lg:text-[3.55rem]">
+          <h1 className="mt-3 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-normal text-white sm:text-5xl lg:text-[3.55rem]">
             {schoolInfo.name}
           </h1>
           <p className="arabic mt-4 text-2xl font-bold text-white sm:text-3xl" lang="ar">{schoolInfo.nameArabic}</p>

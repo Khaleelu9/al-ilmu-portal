@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpenCheck, GraduationCap, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
+import { BookOpenCheck, GraduationCap, MapPin, ShieldCheck } from 'lucide-react';
 import { schoolInfo } from '../../data/mockData.js';
 import { handleLogoError, LOGO_PRIMARY } from '../../lib/logo.js';
 
@@ -12,23 +12,15 @@ const SNAPSHOTS = [
 export default function Hero() {
   return (
     <section id="home" className="school-hero scroll-mt-20">
-      <div className="school-hero-glow -left-32 top-12 bg-sky-400" />
-      <div className="school-hero-glow -right-24 bottom-0 bg-green-500" />
       <div className="relative mx-auto grid max-w-[1400px] items-center gap-12 px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-16 lg:grid-cols-[1.12fr_.88fr] lg:px-8 lg:pb-24 lg:pt-20">
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold tracking-wide text-white backdrop-blur-md">
-            <Sparkles size={14} className="text-sky-300" />
-            ISLAMIC VALUES · ACADEMIC EXCELLENCE · CHARACTER
-          </div>
-
-          <p className="mt-7 text-xs font-extrabold uppercase tracking-[.2em] text-sky-300">Welcome to</p>
-          <h1 className="mt-3 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-[-.04em] text-white sm:text-5xl lg:text-[3.55rem]">
+          <h1 className="mt-3 max-w-3xl font-display text-[2.15rem] font-extrabold leading-[1.08] tracking-normal text-white sm:text-5xl lg:text-[3.55rem]">
             {schoolInfo.name}
           </h1>
           <p className="arabic mt-4 text-2xl font-bold text-white sm:text-3xl" lang="ar">{schoolInfo.nameArabic}</p>
           <p className="mt-2 text-sm font-bold tracking-wide text-sky-100 sm:text-base">{schoolInfo.nameHausa}</p>
 
-          <div className="mt-7 max-w-2xl border-l-2 border-sky-400 pl-4">
+          <div className="mt-7 max-w-2xl ">
             <p className="text-xs font-extrabold uppercase tracking-[.18em] text-sky-300">Our guiding motto</p>
             <p className="mt-2 font-display text-xl font-extrabold leading-snug text-white sm:text-2xl">“{schoolInfo.motto.en}”</p>
             <p className="arabic mt-1 text-lg text-emerald-200" lang="ar">{schoolInfo.motto.ar}</p>
@@ -41,7 +33,7 @@ export default function Hero() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a href="#admissions" className="school-button-primary">
-              Apply for Admission <ArrowRight size={18} />
+              Apply for Admission
             </a>
             <Link to="/login" className="school-button-outline">
               <ShieldCheck size={17} /> Portal Login
@@ -61,7 +53,7 @@ export default function Hero() {
               <img src={LOGO_PRIMARY} alt={schoolInfo.badgeName + ' crest'} onError={handleLogoError} className="h-full w-full object-contain" />
             </div>
             <div className="relative mt-6 text-center">
-              <p className="text-xs font-extrabold uppercase tracking-[.18em] text-sky-200">Learning with purpose</p>
+              
               <p className="arabic mt-2 text-xl font-bold text-white" lang="ar">{schoolInfo.nameArabic}</p>
               <p className="mt-1 text-sm font-semibold text-slate-200">{schoolInfo.badgeName}</p>
             </div>

@@ -17,6 +17,8 @@ export const EMPTY_STUDENT = {
   section_id: '',
   class_id: '',
   fee_track_code: '',
+  fee_level_code: '',
+  fee_student_type: 'returning',
   islamiyya_category: '',
   admission_date: new Date().toISOString().slice(0, 10),
   previous_school: '',
@@ -120,8 +122,8 @@ export default function StudentForm({
       setLocalError('Choose an educational section and a class.');
       return;
     }
-    if (!form.fee_track_code) {
-      setLocalError('Choose the official fee programme/track assigned by the school.');
+    if (!form.fee_track_code || !form.fee_level_code || !form.fee_student_type) {
+      setLocalError('Choose the official fee programme, fee level and intake category assigned by the school.');
       return;
     }
     if (isIslamiyya && !formCategory) {
@@ -143,6 +145,8 @@ export default function StudentForm({
       section_id: form.section_id,
       class_id: form.class_id,
       fee_track_code: form.fee_track_code,
+      fee_level_code: form.fee_level_code,
+      fee_student_type: form.fee_student_type,
       admission_date: form.admission_date,
       previous_school: form.previous_school.trim() || null,
       medical_info: form.medical_info.trim() || null,
@@ -395,6 +399,21 @@ export default function StudentForm({
             <option value="tahfeez_ummahat">Tahfeez and Ummahat Section Only</option>
           </select>
           <p className="mt-1 text-xs font-semibold text-ink-2">This billing track is assigned by the school and is separate from the student's class.</p>
+        </Field>
+        <Field label="Fee level *">
+          <select value={form.fee_level_code || ''} onChange={set('fee_level_code')} required className={inputCls}>
+            <option value="">Select fee level</option>
+            <option value="nursery">Pre-Nursery / Nursery</option>
+            <option value="primary">Primary</option>
+            <option value="secondary">Secondary (JSS)</option>
+            <option value="ummahat">Ummahat</option>
+          </select>
+        </Field>
+        <Field label="Intake category *">
+          <select value={form.fee_student_type || 'returning'} onChange={set('fee_student_type')} required className={inputCls}>
+            <option value="new_intake">New intake</option>
+            <option value="returning">Returning student</option>
+          </select>
         </Field>
         <Field label="Admission date *">
           <input

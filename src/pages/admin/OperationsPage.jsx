@@ -124,7 +124,7 @@ export default function OperationsPage() {
             .select('amount').eq('invoice_id', payment.invoice_id).eq('verified', true);
           if (priorError) throw priorError;
           const alreadyPaid = (priorRows || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
-          const totalPaidForInvoice = alreadyPaid + amount;
+          const totalPaidForInvoice = alreadyPaid; // The new payment was inserted immediately above.
           const paidForInvoice = totalPaidForInvoice >= Number(target.amount_due || 0);
           const actor = (await db().auth.getUser()).data?.user?.id;
           const { error: invoiceError } = await db().from('fee_invoices').update({

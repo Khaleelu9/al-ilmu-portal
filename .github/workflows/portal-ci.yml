@@ -29,4 +29,7 @@ jobs:
       - name: Set up Deno
         uses: denoland/setup-deno@v2
       - name: Type-check Supabase Edge Functions
-        run: deno check supabase/functions/provision-school-account/index.ts
+        run: |
+          deno check supabase/functions/provision-school-account/index.ts
+          deno check supabase/functions/issue-activation-code/index.ts
+          deno check supabase/functions/activate-family-code/index.ts

@@ -9,6 +9,7 @@ import {
   UserRound,
   Users,
   UsersRound,
+  UserPlus,
   X,
 } from 'lucide-react';
 
@@ -28,6 +29,7 @@ const NAV = [
   { to: '/dashboard/classes', label: 'Classes & Sections', icon: BookOpen },
   { to: '/dashboard/attendance', label: 'Attendance', icon: ClipboardCheck },
   { to: '/dashboard/timetable', label: 'Timetable', icon: CalendarDays },
+  { to: '/dashboard/accounts', label: 'School Accounts', icon: UserPlus },
   { to: '/dashboard/profile', label: 'My Profile', icon: UserRound },
 ];
 

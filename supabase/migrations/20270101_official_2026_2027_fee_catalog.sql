@@ -351,7 +351,7 @@ with rows(track_code, level_code, item_code, item_label, amount, is_optional, so
   ('tahfeez_ummahat','ummahat','materials','Learning materials',5000,true,6)
 )
 insert into public.school_fee_schedule_items (schedule_id, item_code, item_label, amount, is_optional, is_selected_by_default, sort_order)
-select f.id, r.item_code, r.item_label, r.amount, r.is_optional, true, r.sort_order
+select f.id, r.item_code, r.item_label, r.amount, r.is_optional, not r.is_optional, r.sort_order
 from rows r
 join public.school_fee_schedules f
   on f.track_code = r.track_code and f.level_code = r.level_code
@@ -359,7 +359,7 @@ join public.school_fee_schedules f
 join public.academic_sessions s on s.id = f.session_id and s.name = '2026/2027'
 on conflict (schedule_id, item_code) do update set
   item_label = excluded.item_label, amount = excluded.amount,
-  is_optional = excluded.is_optional, sort_order = excluded.sort_order;
+  is_optional = excluded.is_optional, is_selected_by_default = excluded.is_selected_by_default, sort_order = excluded.sort_order;
 
 -- Integrated returning item breakdown is supplied in the source for all terms.
 with rows(level_code, term_code, item_code, item_label, amount, sort_order) as (values
@@ -410,7 +410,7 @@ with rows(level_code, term_code, item_code, item_label, amount, sort_order) as (
   ('secondary','third','exam','Examination fee',3000,5)
 )
 insert into public.school_fee_schedule_items (schedule_id, item_code, item_label, amount, is_optional, is_selected_by_default, sort_order)
-select f.id, r.item_code, r.item_label, r.amount, r.item_code = 'feeding', true, r.sort_order
+select f.id, r.item_code, r.item_label, r.amount, r.item_code = 'feeding', r.item_code <> 'feeding', r.sort_order
 from rows r
 join public.school_fee_schedules f
   on f.track_code = 'integrated' and f.student_type = 'returning'
@@ -418,6 +418,7 @@ join public.school_fee_schedules f
 join public.academic_sessions s on s.id = f.session_id and s.name = '2026/2027'
 on conflict (schedule_id, item_code) do update set
   amount = excluded.amount, is_optional = excluded.is_optional,
+  is_selected_by_default = excluded.is_selected_by_default,
   sort_order = excluded.sort_order;
 
 comment on table public.school_fee_schedules is

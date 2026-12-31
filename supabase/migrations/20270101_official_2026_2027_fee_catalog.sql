@@ -32,6 +32,7 @@ create table if not exists public.school_fee_schedules (
   unique (session_id, track_code, student_type, level_code, term_code)
 );
 
+alter table public.fee_invoices add column if not exists school_fee_schedule_id uuid references public.school_fee_schedules(id);
 alter table public.school_fee_schedules add column if not exists confirmed_by uuid references public.profiles(id);
 alter table public.school_fee_schedules add column if not exists confirmed_at timestamptz;
 

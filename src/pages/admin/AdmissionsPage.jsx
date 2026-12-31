@@ -334,6 +334,7 @@ export default function AdmissionsPage() {
                         assessment_notes: assessmentNotes || null,
                         confirmed_section_id: confirmedSectionId || null,
                         confirmed_class_id: confirmedClassId || null,
+                        fee_track_code: feeTrackCode || null,
                       })}
                       className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                     >

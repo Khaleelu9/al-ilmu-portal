@@ -445,5 +445,56 @@ grant select, insert, update, delete on
   public.notifications, public.timetable_entries
 to authenticated;
 
+-- -----------------------------------------------------------------------------
+-- 10. Safe family/teacher summaries including the internal student code
+-- -----------------------------------------------------------------------------
+create or replace function public.my_linked_students()
+returns table (
+  id uuid,
+  admission_no text,
+  student_code text,
+  full_name text,
+  gender text,
+  status text,
+  section_id uuid,
+  class_id uuid,
+  class_name text,
+  relationship text
+)
+language sql stable security definer
+set search_path = public
+as $body$
+  select s.id, s.admission_no, s.student_code, s.full_name, s.gender, s.status,
+         s.section_id, s.class_id, c.name, l.relationship
+  from public.parent_student_links l
+  join public.students s on s.id = l.student_id
+  left join public.classes c on c.id = s.class_id
+  where l.parent_profile_id = auth.uid()
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
+  union all
+  select s.id, s.admission_no, s.student_code, s.full_name, s.gender, s.status,
+         s.section_id, s.class_id, c.name, 'Student'
+  from public.student_profile_links l
+  join public.students s on s.id = l.student_id
+  left join public.classes c on c.id = s.class_id
+  where l.profile_id = auth.uid()
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'student');
+$body$;
+revoke all on function public.my_linked_students() from public, anon;
+grant execute on function public.my_linked_students() to authenticated;
+
+create or replace function public.teacher_class_roster(p_class_id uuid)
+returns table (id uuid, admission_no text, student_code text, full_name text, gender text, status text)
+language sql stable security definer set search_path = public
+as $body$
+  select s.id, s.admission_no, s.student_code, s.full_name, s.gender, s.status
+  from public.students s
+  where s.class_id = p_class_id and s.status = 'Active'
+    and (public.is_admin() or public.is_teacher_for_class(p_class_id))
+  order by s.full_name;
+$body$;
+revoke all on function public.teacher_class_roster(uuid) from public, anon;
+grant execute on function public.teacher_class_roster(uuid) to authenticated;
+
 notify pgrst, 'reload schema';
 commit;

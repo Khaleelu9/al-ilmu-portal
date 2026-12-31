@@ -308,9 +308,11 @@ create policy attendance_family_read on public.attendance
 drop policy if exists results_teacher_manage on public.student_results;
 create policy results_teacher_manage on public.student_results
   for all to authenticated
-  using (public.is_teacher_for_class(class_id))
+  using (not is_published and public.is_teacher_for_class(class_id))
   with check (
-    public.is_teacher_for_class(class_id)
+    not is_published
+    and teacher_profile_id = auth.uid()
+    and public.is_teacher_for_class(class_id)
     and public.student_belongs_to_class(student_results.student_id, student_results.class_id)
   );
 

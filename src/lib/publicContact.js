@@ -9,8 +9,13 @@
  */
 export const PUBLIC_CONTACT = {
   email: 'info@alilmuwattaqwa.edu.ng',
-  phone: '+234 800 000 0000',
-  phoneHref: 'tel:+2348000000000',
+  phone: '07066434282',
+  phoneHref: 'tel:+2347066434282',
+  phoneNumbers: [
+    { label: '07066434282', href: 'tel:+2347066434282' },
+    { label: '08032381236', href: 'tel:+2348032381236' },
+    { label: '07081895151', href: 'tel:+2347081895151' },
+  ],
   whatsapp: '+234 800 000 0000',
   whatsappHref: 'https://wa.me/2348000000000',
   hours: 'Monday – Friday, 7:30 AM – 3:00 PM',

@@ -35,9 +35,8 @@ export default function LoginPage() {
   if (!configured) return <SetupGate />;
 
   if (!initialising && isAuthenticated) {
-    const from = location.state?.from;
     const destination = roleHome(user?.role);
-    return <Navigate to={from && user?.role === 'admin' ? from : destination} replace />;
+    return <Navigate to={destination || '/'} replace />;
   }
 
   async function handleSignIn(e) {
@@ -95,7 +94,7 @@ export default function LoginPage() {
 
         <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-gold-tint px-3 py-1.5 text-[12px] font-extrabold uppercase tracking-wide text-gold-strong ring-1 ring-gold/40">
           <ShieldCheck size={14} strokeWidth={2.6} aria-hidden="true" />
-          Central Administrator
+          School Portal Access
         </span>
 
         <h1 className="mt-3 text-2xl font-extrabold text-ink">Sign in to the portal</h1>

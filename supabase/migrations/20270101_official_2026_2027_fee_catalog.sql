@@ -32,6 +32,9 @@ create table if not exists public.school_fee_schedules (
   unique (session_id, track_code, student_type, level_code, term_code)
 );
 
+alter table public.school_fee_schedules add column if not exists confirmed_by uuid references public.profiles(id);
+alter table public.school_fee_schedules add column if not exists confirmed_at timestamptz;
+
 create table if not exists public.school_fee_schedule_items (
   id uuid primary key default gen_random_uuid(),
   schedule_id uuid not null references public.school_fee_schedules(id) on delete cascade,
@@ -58,6 +61,10 @@ create table if not exists public.school_payment_instructions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.school_payment_instructions add column if not exists confirmed_account_name text;
+alter table public.school_payment_instructions add column if not exists confirmed_by uuid references public.profiles(id);
+alter table public.school_payment_instructions add column if not exists confirmed_at timestamptz;
 
 create index if not exists school_fee_schedules_lookup_idx
   on public.school_fee_schedules(session_id, track_code, student_type, level_code, term_code);

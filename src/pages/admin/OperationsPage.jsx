@@ -25,7 +25,7 @@ export default function OperationsPage() {
   const [confirmedAccountName, setConfirmedAccountName] = useState('');
   const [meals, setMeals] = useState([]);
   const [notifications, setNotifications] = useState([]);
-  const [invoice, setInvoice] = useState({ student_id: '', title: 'School Fees', amount_due: '', due_on: '', fee_structure_id: '' });
+  const [invoice, setInvoice] = useState({ student_id: '', title: 'School Fees', amount_due: '', due_on: '', fee_structure_id: '', school_fee_schedule_id: '', term_code: 'first', feeding: false });
   const [payment, setPayment] = useState({ student_id: '', amount: '', method: 'Cash', reference: '', paid_on: today(), invoice_id: '', verified: false });
   const [feeStructure, setFeeStructure] = useState({ title: '', amount: '', class_id: '', session_id: '' });
   const [notificationForm, setNotificationForm] = useState({ title: '', body: '', audience_role: 'parent', category: 'announcement' });
@@ -36,7 +36,7 @@ export default function OperationsPage() {
     setLoading(true); setError('');
     try {
       const [st, cl, se, su, dr, inv, pay, ann, fs, ml, nt, sn] = await Promise.all([
-        db().from('students').select('id, admission_no, student_code, full_name').eq('status', 'Active').order('full_name'),
+        db().from('students').select('*').eq('status', 'Active').order('full_name'),
         db().from('classes').select('id, name, section_id').eq('is_active', true).order('sort_order'),
         db().from('sections').select('id, name').order('sort_order'),
         db().from('subjects').select('id, name').order('sort_order'),
@@ -57,7 +57,7 @@ export default function OperationsPage() {
       // operations screen usable until that migration is deployed remotely.
       try {
         const [catalog, bank] = await Promise.all([
-          db().from('school_fee_schedules').select('id, track_code, student_type, level_code, term_code, printed_total, printed_total_with_feeding, printed_total_without_feeding, calculated_total, requires_confirmation, confirmation_note, confirmed_at').eq('is_active', true).order('track_code').order('level_code').order('term_code'),
+          db().from('school_fee_schedules').select('id, session_id, track_code, student_type, level_code, term_code, printed_total, printed_total_with_feeding, printed_total_without_feeding, calculated_total, requires_confirmation, confirmation_note, confirmed_at').eq('is_active', true).order('track_code').order('level_code').order('term_code'),
           db().from('school_payment_instructions').select('id, bank_name, account_number, account_name_printed_page_1, account_name_printed_pages_2_4, confirmed_account_name, is_verified').eq('is_active', true),
         ]);
         if (catalog.error) throw catalog.error;
@@ -79,6 +79,37 @@ export default function OperationsPage() {
 
   useEffect(() => { load(); }, []);
 
+  const invoiceStudent = students.find((s) => s.id === invoice.student_id);
+  const invoiceScheduleTerm = invoiceStudent?.fee_student_type === 'new_intake' ? 'admission' : invoice.term_code;
+  const availableOfficialSchedules = officialFeeSchedules.filter((f) =>
+    f.track_code === invoiceStudent?.fee_track_code &&
+    f.level_code === invoiceStudent?.fee_level_code &&
+    f.student_type === invoiceStudent?.fee_student_type &&
+    f.term_code === invoiceScheduleTerm &&
+    !f.requires_confirmation
+  );
+  const selectedOfficialSchedule = officialFeeSchedules.find((f) => f.id === invoice.school_fee_schedule_id);
+  const officialScheduleAmount = selectedOfficialSchedule
+    ? (selectedOfficialSchedule.printed_total_with_feeding != null
+      ? (invoice.feeding ? selectedOfficialSchedule.printed_total_with_feeding : selectedOfficialSchedule.printed_total_without_feeding)
+      : selectedOfficialSchedule.printed_total)
+    : null;
+
+  function selectOfficialSchedule(id) {
+    const schedule = availableOfficialSchedules.find((f) => f.id === id);
+    const amount = schedule
+      ? (schedule.printed_total_with_feeding != null
+        ? (invoice.feeding ? schedule.printed_total_with_feeding : schedule.printed_total_without_feeding)
+        : schedule.printed_total)
+      : '';
+    setInvoice((f) => ({
+      ...f,
+      school_fee_schedule_id: id,
+      amount_due: amount === '' ? '' : String(amount),
+      title: schedule ? `2026/2027 ${schedule.track_code.replaceAll('_', ' ')} ${schedule.term_code} fees` : 'School Fees',
+    }));
+  }
+
   async function publishResult(id) {
     setSaving(true); setError(''); setNotice('');
     try {
@@ -95,9 +126,12 @@ export default function OperationsPage() {
     try {
       const amount = Number(invoice.amount_due);
       if (!invoice.student_id || !invoice.title.trim() || !Number.isFinite(amount) || amount < 0) throw new Error('Select a student and enter a valid invoice amount.');
+      if (invoice.school_fee_schedule_id && selectedOfficialSchedule?.requires_confirmation) throw new Error('This fee total requires management confirmation before invoicing.');
       const { error: e2 } = await db().from('fee_invoices').insert({
         student_id: invoice.student_id, title: invoice.title.trim(), amount_due: amount, due_on: invoice.due_on || null,
         fee_structure_id: invoice.fee_structure_id || null,
+        school_fee_schedule_id: invoice.school_fee_schedule_id || null,
+        session_id: selectedOfficialSchedule?.session_id || null,
       });
       if (e2) throw e2;
       setNotice('Fee invoice created. Online payment is not connected; payments are verified at the school office.');
@@ -246,10 +280,19 @@ export default function OperationsPage() {
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center gap-2"><FilePlus2 className="text-emerald-700"/><h2 className="text-lg font-extrabold">Issue fee invoice</h2></div>
             <form onSubmit={createInvoice} className="mt-4 space-y-3">
-              <Field label="Student"><StudentSelect students={students} value={invoice.student_id} onChange={(v)=>setInvoice(f=>({...f,student_id:v}))}/></Field>
+              <Field label="Student"><StudentSelect students={students} value={invoice.student_id} onChange={(v)=>setInvoice(f=>({...f,student_id:v,school_fee_schedule_id:'',amount_due:'',title:'School Fees'}))}/></Field>
+              {invoiceStudent?.fee_student_type === 'returning' && <Field label="Term"><select value={invoice.term_code} onChange={(e)=>setInvoice(f=>({...f,term_code:e.target.value,school_fee_schedule_id:'',amount_due:''}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></Field>}
+              <Field label="Official 2026/2027 fee schedule">
+                <select value={invoice.school_fee_schedule_id} onChange={(e)=>selectOfficialSchedule(e.target.value)} disabled={!invoiceStudent?.fee_track_code || !invoiceStudent?.fee_level_code || !invoiceStudent?.fee_student_type} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm">
+                  <option value="">Choose approved official schedule (or custom invoice)</option>
+                  {availableOfficialSchedules.map((f)=><option key={f.id} value={f.id}>{f.term_code} · {money(f.printed_total_with_feeding != null ? (invoice.feeding ? f.printed_total_with_feeding : f.printed_total_without_feeding) : f.printed_total)}{f.printed_total_with_feeding != null ? (invoice.feeding ? ' with feeding' : ' without feeding') : ''}</option>)}
+                </select>
+                {!invoiceStudent?.fee_track_code || !invoiceStudent?.fee_level_code || !invoiceStudent?.fee_student_type ? <p className="mt-1 text-xs text-amber-700">Assign this student's fee programme, fee level and intake category in the student record first.</p> : !availableOfficialSchedules.length ? <p className="mt-1 text-xs text-amber-700">No confirmed schedule matches this student's billing profile and selected term. Check the fee catalogue or use a custom invoice.</p> : null}
+              </Field>
+              {availableOfficialSchedules.some((f)=>f.printed_total_with_feeding != null) && <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={invoice.feeding} onChange={(e)=>setInvoice(f=>({...f,feeding:e.target.checked,amount_due:selectedOfficialSchedule ? String(selectedOfficialSchedule.printed_total_with_feeding != null ? (e.target.checked ? selectedOfficialSchedule.printed_total_with_feeding : selectedOfficialSchedule.printed_total_without_feeding) : selectedOfficialSchedule.printed_total) : ''}))}/> Include optional feeding</label>}
               <Field label="Invoice description"><input required value={invoice.title} onChange={(e)=>setInvoice(f=>({...f,title:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field>
               <Field label="Fee structure (optional)"><select value={invoice.fee_structure_id} onChange={(e)=>setInvoice(f=>({...f,fee_structure_id:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="">Custom invoice</option>{feeStructures.map(f=><option key={f.id} value={f.id}>{f.title} · {money(f.amount)}</option>)}</select></Field>
-              <div className="grid gap-3 sm:grid-cols-2"><Field label="Amount (₦)"><input required type="number" min="0" step="0.01" value={invoice.amount_due} onChange={(e)=>setInvoice(f=>({...f,amount_due:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field><Field label="Due date"><input type="date" value={invoice.due_on} onChange={(e)=>setInvoice(f=>({...f,due_on:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field></div>
+              <div className="grid gap-3 sm:grid-cols-2"><Field label="Amount (₦)"><input required type="number" min="0" step="0.01" readOnly={Boolean(invoice.school_fee_schedule_id)} value={invoice.amount_due} onChange={(e)=>setInvoice(f=>({...f,amount_due:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field><Field label="Due date"><input type="date" value={invoice.due_on} onChange={(e)=>setInvoice(f=>({...f,due_on:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field></div>
               <button disabled={saving || !students.length} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving?'Saving…':'Create invoice'}</button>
             </form>
             <div className="mt-5 border-t border-slate-100 pt-3"><h3 className="text-sm font-extrabold">Recent invoices</h3>{invoices.slice(0,6).map(x=><Line key={x.id} left={x.students?.full_name || 'Student'} sub={`${x.title} · ${x.status || 'issued'}`} right={money(x.amount_due)}/>)}{!invoices.length&&<p className="mt-2 text-sm text-slate-500">No invoices yet.</p>}</div>

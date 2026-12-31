@@ -19,6 +19,10 @@ export default function OperationsPage() {
   const [payments, setPayments] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [feeStructures, setFeeStructures] = useState([]);
+  const [officialFeeSchedules, setOfficialFeeSchedules] = useState([]);
+  const [paymentInstructions, setPaymentInstructions] = useState([]);
+  const [feeCatalogAvailable, setFeeCatalogAvailable] = useState(false);
+  const [confirmedAccountName, setConfirmedAccountName] = useState('');
   const [meals, setMeals] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [invoice, setInvoice] = useState({ student_id: '', title: 'School Fees', amount_due: '', due_on: '', fee_structure_id: '' });
@@ -49,6 +53,23 @@ export default function OperationsPage() {
       setStudents(st.data || []); setClasses(cl.data || []); setSections(se.data || []); setSubjects(su.data || []);
       setDrafts(dr.data || []); setInvoices(inv.data || []); setPayments(pay.data || []); setAnnouncements(ann.data || []);
       setFeeStructures(fs.data || []); setMeals(ml.data || []); setNotifications(nt.data || []); setSessions(sn.data || []);
+      // The official catalogue is an additive migration. Keep the rest of the
+      // operations screen usable until that migration is deployed remotely.
+      try {
+        const [catalog, bank] = await Promise.all([
+          db().from('school_fee_schedules').select('id, track_code, student_type, level_code, term_code, printed_total, printed_total_with_feeding, printed_total_without_feeding, calculated_total, requires_confirmation, confirmation_note').eq('is_active', true).order('track_code').order('level_code').order('term_code'),
+          db().from('school_payment_instructions').select('id, bank_name, account_number, account_name_printed_page_1, account_name_printed_pages_2_4, confirmed_account_name, is_verified').eq('is_active', true),
+        ]);
+        if (catalog.error) throw catalog.error;
+        if (bank.error) throw bank.error;
+        setOfficialFeeSchedules(catalog.data || []);
+        setPaymentInstructions(bank.data || []);
+        setFeeCatalogAvailable(true);
+      } catch {
+        setFeeCatalogAvailable(false);
+        setOfficialFeeSchedules([]);
+        setPaymentInstructions([]);
+      }
       const firstStudent = st.data?.[0]?.id || '';
       setInvoice((f) => ({ ...f, student_id: f.student_id || firstStudent }));
       setPayment((f) => ({ ...f, student_id: f.student_id || firstStudent }));
@@ -130,6 +151,38 @@ export default function OperationsPage() {
       setFeeStructure({ title: '', amount: '', class_id: '', session_id: '' });
       await load();
     } catch (err) { setError(errorMessage(err, 'Could not save the fee structure.')); }
+    finally { setSaving(false); }
+  }
+
+  async function confirmOfficialFee(id) {
+    setSaving(true); setError(''); setNotice('');
+    try {
+      const actor = (await db().auth.getUser()).data?.user?.id;
+      const { error: e } = await db().from('school_fee_schedules')
+        .update({ requires_confirmation: false, confirmed_by: actor, confirmed_at: new Date().toISOString() })
+        .eq('id', id);
+      if (e) throw e;
+      setNotice('This printed fee total has been confirmed by administration. Its source discrepancy remains documented.');
+      await load();
+    } catch (e) { setError(errorMessage(e, 'Could not confirm this fee total.')); }
+    finally { setSaving(false); }
+  }
+
+  async function confirmBankDetails(e, instructionId) {
+    e.preventDefault(); setSaving(true); setError(''); setNotice('');
+    try {
+      const accountName = confirmedAccountName.trim();
+      if (!accountName) throw new Error('Enter the exact bank-registered account name after checking with the bank or school management.');
+      const actor = (await db().auth.getUser()).data?.user?.id;
+      const { error: e2 } = await db().from('school_payment_instructions').update({
+        confirmed_account_name: accountName, is_verified: true,
+        confirmed_by: actor, confirmed_at: new Date().toISOString(),
+      }).eq('id', instructionId);
+      if (e2) throw e2;
+      setNotice('Bank payment instruction marked verified. Confirm that the account name was checked against the bank record.');
+      setConfirmedAccountName('');
+      await load();
+    } catch (e) { setError(errorMessage(e, 'Could not verify bank details.')); }
     finally { setSaving(false); }
   }
 
@@ -236,6 +289,36 @@ export default function OperationsPage() {
               <button disabled={saving} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving?'Saving…':'Save fee structure'}</button>
             </form>
             <div className="mt-5 border-t border-slate-100 pt-3"><h3 className="text-sm font-extrabold">Saved structures</h3>{feeStructures.length ? feeStructures.map(f=><Line key={f.id} left={f.title} sub={f.is_active?'Active':'Inactive'} right={money(f.amount)}/>) : <p className="mt-2 text-sm text-slate-500">No fee structures entered yet.</p>}</div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><div className="flex items-center gap-2"><Wallet className="text-emerald-700"/><h2 className="text-lg font-extrabold">Official 2026/2027 fee catalogue</h2></div><p className="mt-1 text-sm text-slate-500">Source: AL-ILMU-BREAK-DOWN- 2026-2027.pdf. Disputed totals must be confirmed before invoicing.</p></div>
+              <span className={feeCatalogAvailable ? "rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800" : "rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800"}>{feeCatalogAvailable ? "Catalogue loaded" : "Migration not detected"}</span>
+            </div>
+            {!feeCatalogAvailable ? <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">The official fee catalogue migration has not been detected in this database yet. Existing manual invoice tools remain available.</p> : <>
+              {paymentInstructions.map((p) => <div key={p.id} className="mt-4 rounded-xl border border-slate-200 p-4">
+                <p className="font-bold">{p.bank_name} · Account {p.account_number}</p>
+                <p className="mt-1 text-sm text-slate-600">Page 1 account name: {p.account_name_printed_page_1}</p>
+                <p className="text-sm text-slate-600">Pages 2–4 account name: {p.account_name_printed_pages_2_4}</p>
+                <p className={p.is_verified ? "mt-2 text-sm font-bold text-emerald-700" : "mt-2 text-sm font-bold text-amber-700"}>{p.is_verified ? `Verified account name: ${p.confirmed_account_name}` : "Not verified — do not publish these details to parents as confirmed payment instructions."}</p>
+                {!p.is_verified && <form onSubmit={(e)=>confirmBankDetails(e,p.id)} className="mt-3 flex flex-wrap gap-2">
+                  <input value={confirmedAccountName} onChange={(e)=>setConfirmedAccountName(e.target.value)} placeholder="Exact bank-registered account name" className="min-w-[240px] flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"/>
+                  <button disabled={saving} className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Confirm bank name</button>
+                </form>}
+              </div>)}
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[720px] text-left text-sm">
+                  <thead><tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><th className="py-2 pr-3">Track</th><th className="py-2 pr-3">Student</th><th className="py-2 pr-3">Level</th><th className="py-2 pr-3">Term</th><th className="py-2 pr-3">Printed total</th><th className="py-2 pr-3">Status</th><th className="py-2">Action</th></tr></thead>
+                  <tbody>{officialFeeSchedules.map((f)=><tr key={f.id} className="border-b border-slate-100 align-top">
+                    <td className="py-2 pr-3 capitalize">{f.track_code.replaceAll('_',' ')}</td><td className="py-2 pr-3 capitalize">{f.student_type.replace('_',' ')}</td><td className="py-2 pr-3 capitalize">{f.level_code}</td><td className="py-2 pr-3 capitalize">{f.term_code}</td>
+                    <td className="py-2 pr-3">{f.printed_total_with_feeding != null ? <>{money(f.printed_total_with_feeding)} with feeding<br/><span className="text-xs text-slate-500">{money(f.printed_total_without_feeding)} without feeding</span></> : money(f.printed_total)}</td>
+                    <td className="py-2 pr-3">{f.requires_confirmation ? <span className="font-bold text-amber-700">Needs confirmation</span> : <span className="font-bold text-emerald-700">Confirmed / no discrepancy</span>}{f.confirmation_note && <p className="mt-1 max-w-[240px] text-xs text-slate-500">{f.confirmation_note}</p>}</td>
+                    <td className="py-2">{f.requires_confirmation && <button disabled={saving} onClick={()=>confirmOfficialFee(f.id)} className="rounded-lg border border-amber-300 px-2 py-1 text-xs font-bold text-amber-800 disabled:opacity-50">Mark confirmed</button>}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div>
+            </>}
           </section>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

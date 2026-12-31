@@ -60,7 +60,7 @@ function RoleDenied({ role, onSignOut }) {
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-strong">
           Signed in as {role || 'unknown role'}
         </p>
-        <h1 className="mt-2 text-xl font-extrabold text-ink">This area is not enabled yet</h1>
+        <h1 className="mt-2 text-xl font-extrabold text-ink">Access not authorised</h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-2">
           This account does not have permission to open this portal. Contact the school administrator if you believe this is a mistake.
         </p>

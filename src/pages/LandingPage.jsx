@@ -6,10 +6,12 @@ import IslamiyyaSection from '../components/home/IslamiyyaSection.jsx';
 import TahfizSection from '../components/home/TahfizSection.jsx';
 import WeeklyRhythm from '../components/home/WeeklyRhythm.jsx';
 import DevelopmentContinuum from '../components/home/DevelopmentContinuum.jsx';
+import FeedingSection from '../components/home/FeedingSection.jsx';
 import PhotoPlates from '../components/home/PhotoPlates.jsx';
 import CalendarLedger from '../components/home/CalendarLedger.jsx';
 import AdmissionsSection from '../components/home/AdmissionsSection.jsx';
 import FaqSection from '../components/home/FaqSection.jsx';
+import AdmissionPromo from '../components/home/AdmissionPromo.jsx';
 import ContactSection from '../components/home/ContactSection.jsx';
 
 /**
@@ -31,10 +33,12 @@ export default function LandingPage() {
       <TahfizSection />
       <WeeklyRhythm />
       <DevelopmentContinuum />
+      <FeedingSection />
       <PhotoPlates />
       <CalendarLedger />
       <AdmissionsSection />
       <FaqSection />
+      <AdmissionPromo />
       <ContactSection />
     </>
   );

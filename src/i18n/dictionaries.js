@@ -10,6 +10,8 @@
  * localisation prepared for this design and awaits school review.
  */
 
+import { LIFECYCLE_COPY } from './lifecycleCopy.js';
+
 export const LANGUAGES = [
   { code: 'en', label: 'EN', name: 'English', dir: 'ltr' },
   { code: 'ha', label: 'HA', name: 'Hausa', dir: 'ltr' },
@@ -101,7 +103,7 @@ export const DICTIONARIES = {
     'west.nurseryTag': 'Early childhood foundation',
     'west.primaryTitle': 'Primary',
     'west.primaryBody': 'Core Western curriculum — literacy, numeracy and sciences — taught in an orderly setting alongside Islamic character and learning.',
-    'west.primaryTag': 'Primary 1 – Primary 6',
+    'west.primaryTag': 'Primary 1 – Primary 5',
     'west.jssTitle': 'Junior Secondary (JSS 1–3)',
     'west.jssBody': 'Mature academic preparation across JSS 1, JSS 2 and JSS 3, building independent study habits and disciplined thinking.',
     'west.jssTag': 'JSS 1 – JSS 3 · Senior Secondary is not currently advertised',
@@ -325,7 +327,7 @@ export const DICTIONARIES = {
     'west.nurseryTag': 'Tushen farkon yara',
     'west.primaryTitle': 'Firamare',
     'west.primaryBody': 'Babban darussan zamani — karatu, lissafi da kimiyya — a cikin tsari mai kyau tare da tarbiyyar Islamiyya da ilimi.',
-    'west.primaryTag': 'Primary 1 – Primary 6',
+    'west.primaryTag': 'Primary 1 – Primary 5',
     'west.jssTitle': 'Ƙaramar Sakandare (JSS 1–3)',
     'west.jssBody': 'Shiri mai zurfi na ilimi a JSS 1, JSS 2 da JSS 3, don gina halin karatu mai zaman kansa da tunani mai tsari.',
     'west.jssTag': 'JSS 1 – JSS 3 · Ba a tallata SSS a yanzu',
@@ -549,7 +551,7 @@ export const DICTIONARIES = {
     'west.nurseryTag': 'تأسيس الطفولة المبكرة',
     'west.primaryTitle': 'المرحلة الابتدائية',
     'west.primaryBody': 'المنهج العام الأساسي — القراءة والكتابة والحساب والعلوم — في بيئة منظّمة إلى جانب التربية والتعليم الإسلامي.',
-    'west.primaryTag': 'الصف الأول – السادس الابتدائي',
+    'west.primaryTag': 'الصف الأول – الخامس الابتدائي',
     'west.jssTitle': 'المرحلة الإعدادية (JSS 1–3)',
     'west.jssBody': 'إعداد أكاديمي رصين في الصفوف الإعدادية الثلاثة يبني عادات الدراسة المستقلة والتفكير المنضبط.',
     'west.jssTag': 'JSS 1 – JSS 3 · لا يُعلن حاليًا عن المرحلة الثانوية العليا',
@@ -689,6 +691,10 @@ export const DICTIONARIES = {
     'footer.termsPlaceholder': 'الشروط (مساحة مؤقتة)',
   },
 };
+
+for (const code of Object.keys(DICTIONARIES)) {
+  Object.assign(DICTIONARIES[code], LIFECYCLE_COPY[code] || {});
+}
 
 export function translate(lang, key) {
   return DICTIONARIES[lang]?.[key] ?? DICTIONARIES.en[key] ?? key;

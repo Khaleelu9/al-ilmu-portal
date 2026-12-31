@@ -90,31 +90,31 @@ create or replace function public.is_parent_of_student(p_student_id uuid)
 returns boolean
 language sql stable security definer
 set search_path = public
-as $$
+as $body$
   select exists (
     select 1 from public.parent_student_links l
     where l.parent_profile_id = auth.uid()
       and l.student_id = p_student_id
   );
-$$;
+$body$;
 
 create or replace function public.is_student_account_for(p_student_id uuid)
 returns boolean
 language sql stable security definer
 set search_path = public
-as $$
+as $body$
   select exists (
     select 1 from public.student_profile_links l
     where l.profile_id = auth.uid()
       and l.student_id = p_student_id
   );
-$$;
+$body$;
 
 create or replace function public.is_teacher_for_class(p_class_id uuid)
 returns boolean
 language sql stable security definer
 set search_path = public
-as $$
+as $body$
   select exists (
     select 1
     from public.teacher_staff_links tl
@@ -122,7 +122,7 @@ as $$
     where tl.profile_id = auth.uid()
       and a.class_id = p_class_id
   );
-$$;
+$body$;
 
 -- Safe student summary RPC: deliberately omits address, phone, medical
 -- information, emergency contacts and other private registration fields.
@@ -139,7 +139,7 @@ returns table (
 )
 language sql stable security definer
 set search_path = public
-as $$
+as $body$
   select s.id, s.admission_no, s.full_name, s.gender, s.status,
          s.section_id, s.class_id, l.relationship
   from public.parent_student_links l
@@ -169,6 +169,21 @@ $;
 
 revoke all on function public.my_linked_students() from public, anon;
 revoke all on function public.teacher_class_roster(uuid) from public, anon;
+
+create or replace function public.my_teacher_classes()
+returns table (class_id uuid, class_name text, section_name text, section_id uuid)
+language sql stable security definer
+set search_path = public
+as $body$
+  select c.id, c.name, s.name, s.id
+  from public.teacher_staff_links tl
+  join public.staff_class_assignments a on a.staff_id = tl.staff_id
+  join public.classes c on c.id = a.class_id
+  join public.sections s on s.id = c.section_id
+  where tl.profile_id = auth.uid()
+  order by s.sort_order, c.sort_order;
+$body$;
+revoke all on function public.my_teacher_classes() from public, anon;
 
 -- Enable RLS on new tables.
 alter table public.teacher_staff_links enable row level security;
@@ -338,6 +353,7 @@ grant execute on function public.is_student_account_for(uuid) to authenticated;
 grant execute on function public.is_teacher_for_class(uuid) to authenticated;
 grant execute on function public.my_linked_students() to authenticated;
 grant execute on function public.teacher_class_roster(uuid) to authenticated;
+grant execute on function public.my_teacher_classes() to authenticated;
 
 notify pgrst, 'reload schema';
 commit;

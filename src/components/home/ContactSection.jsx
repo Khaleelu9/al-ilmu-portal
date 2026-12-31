@@ -43,7 +43,7 @@ export default function ContactSection() {
                 <div className="flex flex-wrap justify-between gap-2 border-b border-[#DED9CE] py-3">
                   <dt className="ed-ui font-semibold text-[#485561]">{t('contact.phoneLabel')}</dt>
                   <dd className="ed-body text-[#17212B]" dir="ltr">
-                    <a href={PUBLIC_CONTACT.phoneHref} className="ed-link">{PUBLIC_CONTACT.phone}</a>
+                    {PUBLIC_CONTACT.phoneNumbers.map((phone) => <a key={phone.label} href={phone.href} className="ed-link block">{phone.label}</a>)}
                   </dd>
                 </div>
                 <div className="flex flex-wrap justify-between gap-2 border-b border-[#DED9CE] py-3">

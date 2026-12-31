@@ -26,7 +26,7 @@ export default function OperationsPage() {
   const [meals, setMeals] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [invoice, setInvoice] = useState({ student_id: '', title: 'School Fees', amount_due: '', due_on: '', fee_structure_id: '' });
-  const [payment, setPayment] = useState({ student_id: '', amount: '', method: 'Cash', reference: '', paid_on: today(), invoice_id: '', verified: true });
+  const [payment, setPayment] = useState({ student_id: '', amount: '', method: 'Cash', reference: '', paid_on: today(), invoice_id: '', verified: false });
   const [feeStructure, setFeeStructure] = useState({ title: '', amount: '', class_id: '', session_id: '' });
   const [notificationForm, setNotificationForm] = useState({ title: '', body: '', audience_role: 'parent', category: 'announcement' });
   const [sessions, setSessions] = useState([]);
@@ -117,15 +117,22 @@ export default function OperationsPage() {
         paid_on: payment.paid_on || today(), invoice_id: payment.invoice_id || null, verified: payment.verified,
       });
       if (e2) throw e2;
-      if (payment.invoice_id) {
+      if (payment.invoice_id && payment.verified) {
         const target = invoices.find((i) => i.id === payment.invoice_id);
         if (target) {
-          const paidForInvoice = Number(target.amount_due || 0) <= amount;
-          await db().from('fee_invoices').update({
-            status: payment.verified ? (paidForInvoice ? 'paid' : 'part_paid') : 'issued',
-            verified_by: payment.verified ? (await db().auth.getUser()).data?.user?.id : null,
-            verified_at: payment.verified ? new Date().toISOString() : null,
+          const { data: priorRows, error: priorError } = await db().from('fee_payments')
+            .select('amount').eq('invoice_id', payment.invoice_id).eq('verified', true);
+          if (priorError) throw priorError;
+          const alreadyPaid = (priorRows || []).reduce((sum, row) => sum + Number(row.amount || 0), 0);
+          const totalPaidForInvoice = alreadyPaid + amount;
+          const paidForInvoice = totalPaidForInvoice >= Number(target.amount_due || 0);
+          const actor = (await db().auth.getUser()).data?.user?.id;
+          const { error: invoiceError } = await db().from('fee_invoices').update({
+            status: paidForInvoice ? 'paid' : 'part_paid',
+            verified_by: actor,
+            verified_at: new Date().toISOString(),
           }).eq('id', payment.invoice_id);
+          if (invoiceError) throw invoiceError;
         }
       }
       setNotice(payment.verified ? 'Payment verified and recorded with a receipt number.' : 'Payment recorded as unverified — portal access remains locked.');

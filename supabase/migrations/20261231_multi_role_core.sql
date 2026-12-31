@@ -167,6 +167,64 @@ as $body$
   order by s.full_name;
 $body$;
 
+
+create or replace function public.student_belongs_to_class(p_student_id uuid, p_class_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $body$
+  select exists (select 1 from public.students s where s.id = p_student_id and s.class_id = p_class_id);
+$body$;
+
+create or replace function public.is_parent_for_class(p_class_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $body$
+  select exists (
+    select 1 from public.parent_student_links l
+    join public.students s on s.id = l.student_id
+    where l.parent_profile_id = auth.uid() and s.class_id = p_class_id
+  );
+$body$;
+
+create or replace function public.is_student_for_class(p_class_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $body$
+  select exists (
+    select 1 from public.student_profile_links l
+    join public.students s on s.id = l.student_id
+    where l.profile_id = auth.uid() and s.class_id = p_class_id
+  );
+$body$;
+
+create or replace function public.is_teacher_for_section(p_section_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $body$
+  select exists (
+    select 1 from public.teacher_staff_links tl
+    join public.staff_class_assignments a on a.staff_id = tl.staff_id
+    join public.classes c on c.id = a.class_id
+    where tl.profile_id = auth.uid() and c.section_id = p_section_id
+  );
+$body$;
+
+create or replace function public.is_parent_for_section(p_section_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $body$
+  select exists (
+    select 1 from public.parent_student_links l
+    join public.students s on s.id = l.student_id
+    where l.parent_profile_id = auth.uid() and s.section_id = p_section_id
+  );
+$body$;
+
+create or replace function public.is_student_for_section(p_section_id uuid)
+returns boolean language sql stable security definer set search_path = public
+as $body$
+  select exists (
+    select 1 from public.student_profile_links l
+    join public.students s on s.id = l.student_id
+    where l.profile_id = auth.uid() and s.section_id = p_section_id
+  );
+$body$;
+
 revoke all on function public.my_linked_students() from public, anon;
 revoke all on function public.teacher_class_roster(uuid) from public, anon;
 
@@ -226,7 +284,7 @@ create policy attendance_teacher_manage on public.attendance
     public.is_teacher_for_class(class_id)
     and exists (
       select 1 from public.students s
-      where s.id = attendance.student_id and s.class_id = attendance.class_id
+      where public.student_belongs_to_class(attendance.student_id, attendance.class_id)
     )
   );
 
@@ -246,7 +304,7 @@ create policy results_teacher_manage on public.student_results
   using (public.is_teacher_for_class(class_id))
   with check (
     public.is_teacher_for_class(class_id)
-    and exists (select 1 from public.students s where s.id = student_results.student_id and s.class_id = student_results.class_id)
+    and public.student_belongs_to_class(student_results.student_id, student_results.class_id)
   );
 
 drop policy if exists results_admin_manage on public.student_results;
@@ -308,33 +366,13 @@ create policy announcements_audience_read on public.announcements
     ) and (
       class_id is null
       or public.is_teacher_for_class(class_id)
-      or exists (
-        select 1 from public.parent_student_links l
-        join public.students s on s.id = l.student_id
-        where l.parent_profile_id = auth.uid() and s.class_id = announcements.class_id
-      )
-      or exists (
-        select 1 from public.student_profile_links l
-        join public.students s on s.id = l.student_id
-        where l.profile_id = auth.uid() and s.class_id = announcements.class_id
-      )
+      or public.is_parent_for_class(class_id)
+      or public.is_student_for_class(class_id)
     ) and (
       section_id is null
-      or exists (
-        select 1 from public.staff st
-        join public.teacher_staff_links tl on tl.staff_id = st.id
-        where tl.profile_id = auth.uid() and st.assigned_section_id = announcements.section_id
-      )
-      or exists (
-        select 1 from public.parent_student_links l
-        join public.students s on s.id = l.student_id
-        where l.parent_profile_id = auth.uid() and s.section_id = announcements.section_id
-      )
-      or exists (
-        select 1 from public.student_profile_links l
-        join public.students s on s.id = l.student_id
-        where l.profile_id = auth.uid() and s.section_id = announcements.section_id
-      )
+      or public.is_teacher_for_section(section_id)
+      or public.is_parent_for_section(section_id)
+      or public.is_student_for_section(section_id)
     )
   );
 
@@ -351,6 +389,12 @@ to authenticated;
 grant execute on function public.is_parent_of_student(uuid) to authenticated;
 grant execute on function public.is_student_account_for(uuid) to authenticated;
 grant execute on function public.is_teacher_for_class(uuid) to authenticated;
+grant execute on function public.student_belongs_to_class(uuid, uuid) to authenticated;
+grant execute on function public.is_parent_for_class(uuid) to authenticated;
+grant execute on function public.is_student_for_class(uuid) to authenticated;
+grant execute on function public.is_teacher_for_section(uuid) to authenticated;
+grant execute on function public.is_parent_for_section(uuid) to authenticated;
+grant execute on function public.is_student_for_section(uuid) to authenticated;
 grant execute on function public.my_linked_students() to authenticated;
 grant execute on function public.teacher_class_roster(uuid) to authenticated;
 grant execute on function public.my_teacher_classes() to authenticated;

@@ -5,6 +5,12 @@ import {
 import { db, errorMessage } from '../../lib/supabase.js';
 
 const STATUSES = ['pending', 'under_review', 'interview_scheduled', 'assessed', 'approved', 'declined'];
+const FEE_TRACKS = [
+  ['integrated', 'Integrated (Conventional + Islamiyyah + Tahfeez)'],
+  ['conventional', 'Conventional Section Only'],
+  ['islamiyyah', 'Islamiyyah Section Only'],
+  ['tahfeez_ummahat', 'Tahfeez and Ummahat Section Only'],
+];
 const STATUS_LABEL = {
   pending: 'Pending application',
   under_review: 'Under review',
@@ -35,6 +41,7 @@ export default function AdmissionsPage() {
   const [assessmentNotes, setAssessmentNotes] = useState('');
   const [confirmedSectionId, setConfirmedSectionId] = useState('');
   const [confirmedClassId, setConfirmedClassId] = useState('');
+  const [feeTrackCode, setFeeTrackCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -71,6 +78,7 @@ export default function AdmissionsPage() {
     setAssessmentNotes(selected?.assessment_notes || '');
     setConfirmedSectionId(selected?.confirmed_section_id || selected?.requested_section_id || '');
     setConfirmedClassId(selected?.confirmed_class_id || selected?.requested_class_id || '');
+    setFeeTrackCode(selected?.fee_track_code || '');
   }, [selected?.id]);
 
   const filtered = useMemo(() => {
@@ -113,6 +121,10 @@ export default function AdmissionsPage() {
       setError('Complete the assessment stage before approving an application.');
       return;
     }
+    if (!feeTrackCode) {
+      setError('Assign the official fee programme/track before approval.');
+      return;
+    }
     if (!confirmedSectionId || !confirmedClassId) {
       setError('Confirm the educational section and class before approval.');
       return;
@@ -144,6 +156,7 @@ export default function AdmissionsPage() {
         parent_phone: selected.guardian_phone,
         section_id: confirmedSectionId,
         class_id: confirmedClassId,
+        fee_track_code: feeTrackCode,
         previous_school: selected.previous_school || null,
         medical_info: selected.medical_info || null,
         status: 'Active',
@@ -156,6 +169,7 @@ export default function AdmissionsPage() {
           status: 'approved',
           confirmed_section_id: confirmedSectionId,
           confirmed_class_id: confirmedClassId,
+          fee_track_code: feeTrackCode,
           assessment_notes: assessmentNotes || null,
           student_id: student.id,
           fees_verified: false,
@@ -283,6 +297,13 @@ export default function AdmissionsPage() {
                     <option value="">Select class</option>
                     {availableClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
+                </label>
+                <label className="block text-sm font-bold sm:col-span-2">Official fee programme / track *
+                  <select value={feeTrackCode} disabled={selected.status === 'approved'} onChange={(e) => setFeeTrackCode(e.target.value)} className={field}>
+                    <option value="">Select the school's approved fee track</option>
+                    {FEE_TRACKS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                  <span className="mt-1 block text-xs font-normal text-slate-500">This is assigned by management; it is separate from the student's educational section and class.</span>
                 </label>
                 <label className="block text-sm font-bold sm:col-span-2">Review notes
                   <textarea rows={2} value={reviewNotes} disabled={selected.status === 'approved'} onChange={(e) => setReviewNotes(e.target.value)} className={field} />

@@ -159,7 +159,7 @@ export default function RolePortalPage() {
           db().from('attendance').select('day, status').eq('student_id', selectedStudent).order('day', { ascending: false }).limit(20),
           db().from('student_results').select('id, term, assessment_name, score, max_score, is_published, created_at, subjects(name)').eq('student_id', selectedStudent).eq('is_published', true).order('created_at', { ascending: false }),
           db().from('fee_invoices').select('id, title, amount_due, due_on, status').eq('student_id', selectedStudent).order('created_at', { ascending: false }),
-          db().from('fee_payments').select('id, amount, paid_on, method, reference, receipt_no, invoice_id, verified').eq('student_id', selectedStudent).order('paid_on', { ascending: false }),
+          db().from('fee_payments').select('id, amount, paid_on, method, reference, receipt_no, invoice_id, verified').eq('student_id', selectedStudent).eq('verified', true).order('paid_on', { ascending: false }),
         ]);
         for (const result of [a, r, i, p]) if (result.error) throw result.error;
         if (!active) return;

@@ -9,12 +9,12 @@
 export const IDENTITY = {
   name: 'Al-Ilmu Wat-Taqwa Islamic Foundation',
   nameShort: 'Al-Ilmu Wat-Taqwa',
-  nameArabic: 'مدرسة العلم والتقوى الإسلامية',
+  nameArabic: 'مؤسسة العلم والتقوى الإسلامية',
   nameHausa: 'Makarantar Musulunci',
 
   motto: {
-    en: 'Acquisition of knowledge before implementation',
-    ha: 'Makarantar ilimi da aiki da shi',
+    en: 'Acquisition of Knowledge Before Implementation.',
+    ha: 'Makarantar Musulunci da ilimi da aiki da shi.',
     ar: 'العلم قبل العمل',
   },
 
@@ -22,8 +22,9 @@ export const IDENTITY = {
     line1: 'No. 24 Ahmadu Chanchangi Road',
     area: 'Kinkinau',
     city: 'Kaduna South, Kaduna State',
+    country: 'Nigeria',
     get full() {
-      return `${this.line1}, ${this.area}, ${this.city}`;
+      return `${this.line1}, ${this.area}, ${this.city}, ${this.country}.`;
     },
   },
 
@@ -37,7 +38,9 @@ export const IDENTITY = {
  */
 export function scrollToSection(id) {
   const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (!el) return;
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
 }
 
 /** onClick factory for `<a href="#section">` anchors on the homepage. */

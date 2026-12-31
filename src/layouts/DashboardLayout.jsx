@@ -17,7 +17,7 @@ export default function DashboardLayout() {
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   return (
-    <div className="min-h-screen gradient-page texture-dots text-slate-900">
+    <div dir="ltr" className="min-h-screen gradient-page texture-dots text-slate-900">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((v) => !v)}

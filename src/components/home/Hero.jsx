@@ -1,105 +1,117 @@
-import { ArrowRight, CalendarDays, GraduationCap, MapPin } from 'lucide-react';
-
+import { useLang } from '../../context/LanguageContext.jsx';
 import { IDENTITY, anchorTo } from '../../lib/siteIdentity.js';
+import { handleLogoError, LOGO_PRIMARY } from '../../lib/logo.js';
+import { ForwardArrow, Reveal } from './EditorialBits.jsx';
 
 /**
- * Hero — Dark Ash (#272D35) band with crisp white type, a glass badge pill,
- * the two CTAs and a floating glass trust bar. This is the only dark section
- * above the fold; everything below it is milk with dark-ash ink.
+ * Hero — asymmetric editorial composition on Foundation deep (#162B32).
+ * Left: the exact motto as the primary statement. Right: a parchment folio
+ * framing the verified official badge. No stock photography, no gradients.
  */
 export default function Hero() {
+  const { t, isRtl } = useLang();
+
   return (
-    <section id="home" className="relative scroll-mt-24 overflow-hidden bg-[#272D35]">
-      {/* subtle glass accents */}
-      <div
+    <section id="home" className="ed-surface-deep relative scroll-mt-28 overflow-hidden">
+      {/* Meaningful geometric arch line-work derived from the crest, 1px only */}
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-green-500/15 blur-3xl"
-      />
+        viewBox="0 0 1440 620"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.09]"
+      >
+        <g fill="none" stroke="#F7F5F0" strokeWidth="1">
+          <path d="M990 620V230a180 180 0 0 1 360 0v390" />
+          <path d="M1030 620V230a140 140 0 0 1 280 0v390" />
+          <path d="M1070 620V230a100 100 0 0 1 200 0v390" />
+          <line x1="1170" y1="40" x2="1170" y2="620" />
+        </g>
+      </svg>
 
-      <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pb-14 sm:pt-16 lg:px-8 lg:pt-20">
-        {/* badge pill */}
-        <span className="inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-md">
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
-          Knowledge • Character • Faith
-          <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-green-400" />
-        </span>
+      <div className="relative mx-auto max-w-[1200px] px-5 pt-14 pb-12 sm:px-8 sm:pt-20 lg:px-12 lg:pt-24 lg:pb-16">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Editorial statement — 7 columns */}
+          <Reveal className="lg:col-span-7">
+            <p className="ed-ar-display text-[19px] text-[#A8D8BF] sm:text-[22px]" lang="ar" dir="rtl">
+              {t('hero.eyebrow')}
+            </p>
 
-        <h1 className="mt-6 max-w-3xl font-display text-[34px] font-extrabold leading-[1.08] text-white sm:text-5xl lg:text-[56px]">
-          Building Knowledge.
-          <br className="hidden sm:block" /> Nurturing Character.
-        </h1>
+            <h1
+              className={`ed-display mt-5 max-w-[17ch] text-[38px] text-[#F7F5F0] sm:text-[52px] lg:text-[62px] ${
+                isRtl ? 'ed-ar-display max-w-none text-[42px] leading-[1.35] sm:text-[56px] lg:text-[64px]' : ''
+              }`}
+              dir={isRtl ? 'rtl' : undefined}
+            >
+              {t('hero.title')}
+            </h1>
 
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-          Al-Ilmu Wat-Taqwa Islamic Foundation unites Western academic excellence with authentic
-          Islamic upbringing — disciplined classrooms, strong results, and adab that follows a
-          child home.
-        </p>
+            <p className="ed-on-dark-muted ed-body mt-6 max-w-[52ch] text-[15px] sm:text-[17px]">
+              {t('hero.sub')}
+            </p>
 
-        <p className="mt-4 flex max-w-2xl flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold text-slate-300">
-          <span className="rounded-md border border-white/20 bg-white/10 px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300">
-            Motto
-          </span>
-          <span>{IDENTITY.motto.en}</span>
-          <span className="arabic text-base font-bold text-green-300" lang="ar">
-            {IDENTITY.motto.ar}
-          </span>
-        </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a
+                href="#western"
+                onClick={anchorTo('western')}
+                className="ed-ui inline-flex items-center gap-2.5 bg-[#0B6E99] px-6 py-3.5 text-[14px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#095B7E]"
+              >
+                {t('hero.ctaProgrammes')}
+                <ForwardArrow />
+              </a>
+              <a
+                href="#admissions"
+                onClick={anchorTo('admissions')}
+                className="ed-ui inline-flex items-center gap-2.5 border border-[#F7F5F0]/55 px-6 py-3.5 text-[14px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#F7F5F0] hover:text-[#162B32]"
+              >
+                {t('hero.ctaAdmissions')}
+              </a>
+            </div>
+          </Reveal>
 
-        {/* CTAs */}
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a
-            href="#admissions"
-            onClick={anchorTo('admissions')}
-            className="group inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-sky-950/40 transition-all hover:-translate-y-0.5 hover:bg-sky-700 sm:text-base"
-          >
-            Apply for Admission
-            <ArrowRight
-              size={17}
-              className="transition group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </a>
-          <a
-            href="#about"
-            onClick={anchorTo('about')}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 py-3.5 text-[15px] font-bold text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/20 sm:text-base"
-          >
-            Discover Our School
-          </a>
+          {/* Parchment folio — 5 columns */}
+          <Reveal delay={90} className="lg:col-span-5">
+            <figure className="m-0 border border-[#B08A4A] bg-[#F7F5F0] p-5 sm:p-7">
+              <div className="flex items-center justify-between border-b border-[#DED9CE] pb-3">
+                <span className="ed-folio-index">{t('hero.folioCaption')}</span>
+                <span className="ed-numeral text-[13px] text-[#81602D]">AIW · TF</span>
+              </div>
+              <div className="flex items-center justify-center py-6 sm:py-8">
+                <img
+                  src={LOGO_PRIMARY}
+                  alt={`${IDENTITY.name} — ${t('hero.folioCaption')}`}
+                  width={210}
+                  height={224}
+                  onError={handleLogoError}
+                  className="h-auto w-[168px] object-contain sm:w-[210px]"
+                />
+              </div>
+              <div className="border-t border-[#DED9CE] pt-4 text-center">
+                <p className="ed-ar-display text-[22px] text-[#1E6B4F]" lang="ar" dir="rtl">
+                  {IDENTITY.motto.ar}
+                </p>
+                <p className="ed-ui mt-2 text-[11px] font-semibold text-[#485561]" dir="ltr">
+                  {IDENTITY.addressLine1} · {IDENTITY.addressArea}
+                </p>
+              </div>
+            </figure>
+          </Reveal>
         </div>
 
-        {/* floating glass trust bar */}
-        <div className="mt-12 grid gap-4 rounded-2xl border border-white/20 bg-white/10 px-5 py-4 backdrop-blur-md sm:grid-cols-3 sm:gap-0 sm:px-6">
-          <TrustItem
-            icon={MapPin}
-            label="Location"
-            value="Kinkinau, Kaduna South"
-            divider={false}
-          />
-          <TrustItem icon={GraduationCap} label="Academics" value="5 Academic Sections" />
-          <TrustItem icon={CalendarDays} label="Session" value={`${IDENTITY.session} Session`} />
+        {/* Verified facts rail — hairline separated, no glass pills */}
+        <div className="mt-14 grid gap-5 border-t border-[#F7F5F0]/20 pt-6 sm:grid-cols-3 sm:gap-0">
+          {['hero.fact1', 'hero.fact2', 'hero.fact3'].map((key, i) => (
+            <p
+              key={key}
+              className={`ed-ui text-[12px] font-semibold tracking-wide text-[#CAD6D3] sm:px-6 sm:first:ps-0 ${
+                i > 0 ? 'sm:border-s sm:border-[#F7F5F0]/20' : ''
+              }`}
+            >
+              <span className="ed-numeral me-2 text-[#9AD1EA]">0{i + 1}</span>
+              {t(key)}
+            </p>
+          ))}
         </div>
       </div>
     </section>
-  );
-}
-
-function TrustItem({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-center gap-3 sm:justify-center sm:border-l sm:border-white/20 sm:pl-6 sm:first:border-l-0 sm:first:pl-0">
-      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-        <Icon size={18} strokeWidth={2.3} className="text-sky-300" aria-hidden="true" />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-slate-300">
-          {label}
-        </span>
-        <span className="block truncate text-[13.5px] font-extrabold text-white">{value}</span>
-      </span>
-    </div>
   );
 }

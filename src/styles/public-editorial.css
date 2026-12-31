@@ -1,0 +1,219 @@
+/* ============================================================
+   Al-Ilmu Wat-Taqwa — public editorial design system
+   Colours, typography, rules and motion are explicit so the
+   public site is unaffected by the admin portal's .dark theme.
+   See docs/design/VISUAL_DESIGN_MANIFESTO.md.
+   ============================================================ */
+
+:root {
+  --ed-parchment: #F7F5F0;
+  --ed-paper: #FFFFFF;
+  --ed-ink: #17212B;
+  --ed-ink-muted: #485561;
+  --ed-rule: #DED9CE;
+  --ed-deep: #162B32;
+  --ed-tahfiz: #103A34;
+  --ed-sky: #0B6E99;
+  --ed-sky-wash: #E8F3F8;
+  --ed-green: #1E6B4F;
+  --ed-green-wash: #E7F2EC;
+  --ed-terracotta: #B55236;
+  --ed-terracotta-wash: #FBEDE7;
+  --ed-brass: #B08A4A;
+
+  --ed-font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --ed-font-ui: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --ed-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ed-font-ar-display: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  --ed-font-ar-body: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+}
+
+@layer components {
+  .public-site {
+    background-color: var(--ed-parchment);
+    color: var(--ed-ink);
+    font-family: var(--ed-font-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Inherit the explicit editorial ink unless a utility class specifies a color.
+     This keeps the public site immune to the portal's `.dark` token overrides. */
+  .public-site :where(h1, h2, h3, h4, h5, h6, p, address, dt, dd, li, span, div, figure, ol, ul, a, button, strong, em, small) {
+    color: inherit;
+  }
+
+  [dir="rtl"] .public-site {
+    font-family: var(--ed-font-ar-body);
+    line-height: 1.8;
+  }
+  [dir="rtl"] .public-site .ed-body {
+    font-family: var(--ed-font-ar-body);
+    line-height: 1.8;
+  }
+
+  .ed-surface-parchment { background-color: var(--ed-parchment); color: var(--ed-ink); }
+  .ed-surface-paper { background-color: var(--ed-paper); color: var(--ed-ink); }
+  .ed-surface-deep { background-color: var(--ed-deep); color: var(--ed-parchment); }
+  .ed-surface-tahfiz { background-color: var(--ed-tahfiz); color: var(--ed-parchment); }
+  .ed-surface-sky-wash { background-color: var(--ed-sky-wash); color: var(--ed-ink); }
+  .ed-surface-green-wash { background-color: var(--ed-green-wash); color: var(--ed-ink); }
+  .ed-surface-terracotta-wash { background-color: var(--ed-terracotta-wash); color: var(--ed-ink); }
+
+  .ed-display {
+    font-family: var(--ed-font-display);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .ed-ui {
+    font-family: var(--ed-font-ui);
+  }
+  .ed-body {
+    font-family: var(--ed-font-body);
+    line-height: 1.65;
+  }
+  .ed-ar-display {
+    font-family: var(--ed-font-ar-display);
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+  .ed-ar-body {
+    font-family: var(--ed-font-ar-body);
+    letter-spacing: 0;
+    line-height: 1.8;
+  }
+  /* Arabic display headings use Amiri rather than falling back from a Latin serif. */
+  [dir="rtl"] .public-site .ed-display {
+    font-family: var(--ed-font-ar-display);
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  .public-site [lang="ar"],
+  .public-site .ed-arabic {
+    font-family: var(--ed-font-ar-display);
+    direction: rtl;
+    unicode-bidi: isolate;
+    letter-spacing: 0;
+  }
+  .public-site .ed-body[lang="ar"] {
+    font-family: var(--ed-font-ar-body);
+  }
+
+  .ed-muted { color: var(--ed-ink-muted); }
+  .ed-on-dark-muted { color: #CAD6D3; }
+  .ed-sky { color: var(--ed-sky); }
+  .ed-green { color: var(--ed-green); }
+  .ed-rule { border-color: var(--ed-rule); }
+  .ed-rule-dark { border-color: rgba(247, 245, 240, 0.18); }
+
+  .ed-eyebrow {
+    font-family: var(--ed-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ed-sky);
+  }
+  .ed-eyebrow-green { color: var(--ed-green); }
+  .ed-eyebrow-dark,
+  .ed-folio-index.ed-eyebrow-dark { color: #9AD1EA; }
+
+  .ed-folio-index {
+    font-family: var(--ed-font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ed-ink-muted);
+  }
+
+  .ed-numeral {
+    font-family: var(--ed-font-display);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  /* Crest frame: thin brass rule, white mat, no glassmorphism or glow. */
+  .ed-crest-frame {
+    background-color: var(--ed-paper);
+    color: var(--ed-ink);
+    border: 1px solid var(--ed-brass);
+    padding: 6px;
+  }
+
+  /* Quiet editorial link underline */
+  .ed-link {
+    position: relative;
+    text-decoration: none;
+  }
+  .ed-link::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: -3px;
+    width: 100%;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: inline-start;
+    transition: transform 180ms ease;
+  }
+  .ed-link:hover::after,
+  .ed-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* Focus ring on dark surfaces */
+  .ed-surface-deep :focus-visible,
+  .ed-surface-tahfiz :focus-visible {
+    outline-color: #9AD1EA;
+  }
+
+  /* Subtle reveal — JS adds .ed-visible when in view. */
+  .ed-reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 420ms ease-out, transform 420ms ease-out;
+  }
+  .ed-reveal.ed-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Tahfiz medallion: slow contemplative rotation of the outer ring only. */
+  @keyframes ed-rotate-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .ed-medallion-ring {
+    animation: ed-rotate-slow 90s linear infinite;
+    transform-origin: center;
+  }
+}
+
+/* Arrow direction in RTL layouts */
+[dir="rtl"] .ed-arrow-flip {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* html is the scroll container; the legacy index.css sets smooth scrolling there. */
+  html,
+  html:has(.public-site) {
+    scroll-behavior: auto !important;
+  }
+  .public-site *,
+  .public-site *::before,
+  .public-site *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .ed-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

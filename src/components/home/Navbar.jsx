@@ -1,151 +1,285 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, LogIn } from 'lucide-react';
+import { ChevronDown, LogIn, Menu, X } from 'lucide-react';
 
 import Logo from '../common/Logo.jsx';
+import { LANGUAGES } from '../../i18n/dictionaries.js';
+import { useLang } from '../../context/LanguageContext.jsx';
 import { IDENTITY, anchorTo } from '../../lib/siteIdentity.js';
 
-/**
- * Sticky frosted-glass navbar for the public homepage.
- *
- * - Left  : school logo + "Al-Ilmu Wat-Taqwa" / "Islamic Foundation"
- * - Center: Home · About · Academics · Calendar · Admissions · Contact
- * - Right : green Apply + sky-blue Portal Login (white text on both)
- *
- * There is deliberately NO AR/EN language toggle and no theme toggle here —
- * the public homepage is a fixed, high-contrast light design.
- */
-const LINKS = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Academics', href: '#academics' },
-  { label: 'Calendar', href: '#calendar' },
-  { label: 'Admissions', href: '#admissions' },
-  { label: 'Contact', href: '#contact' },
+const MAIN_LINKS = [
+  { key: 'nav.about', target: 'about', num: '01' },
+  { key: 'nav.philosophy', target: 'philosophy', num: '02' },
+  { key: 'nav.calendar', target: 'calendar', num: '09' },
+  { key: 'nav.admissions', target: 'admissions', num: '10' },
+  { key: 'nav.contact', target: 'contact', num: '12' },
 ];
 
+const PROGRAMME_LINKS = [
+  { key: 'nav.western', target: 'western', num: 'A' },
+  { key: 'nav.islamiyya', target: 'islamiyya', num: 'B' },
+  { key: 'nav.tahfiz', target: 'tahfiz', num: 'C' },
+];
+
+function LanguageSwitch({ compact = false }) {
+  const { lang, setLang, t } = useLang();
+  return (
+    <div
+      role="group"
+      aria-label={t('meta.langNav')}
+      className="ed-ui inline-flex items-center rounded-full border border-[#DED9CE] bg-white p-0.5"
+    >
+      {LANGUAGES.map((item) => {
+        const active = lang === item.code;
+        return (
+          <button
+            key={item.code}
+            type="button"
+            onClick={() => setLang(item.code)}
+            aria-pressed={active}
+            lang={item.code === 'ar' ? 'ar' : undefined}
+            title={item.name}
+            className={`inline-flex min-h-[30px] items-center justify-center rounded-full px-2.5 text-[11px] font-bold leading-none transition-colors ${
+              active
+                ? 'bg-[#162B32] text-[#F7F5F0]'
+                : 'text-[#485561] hover:text-[#0B6E99]'
+            } ${compact ? 'min-w-[32px]' : 'min-w-[36px]'}`}
+          >
+            {item.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function Navbar() {
-  const [open, setOpen] = useState(false);
+  const { t, isRtl } = useLang();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [progOpen, setProgOpen] = useState(false);
+  const progRef = useRef(null);
   const location = useLocation();
 
-  // Close the mobile drawer whenever the route changes.
-  useEffect(() => setOpen(false), [location]);
+  useEffect(() => {
+    setMenuOpen(false);
+    setProgOpen(false);
+  }, [location]);
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    document.body.style.overflow = menuOpen ? 'hidden' : '';
     return () => {
       document.body.style.overflow = '';
     };
-  }, [open]);
+  }, [menuOpen]);
 
-  const close = () => setOpen(false);
+  useEffect(() => {
+    if (!menuOpen && !progOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setProgOpen(false);
+      }
+    };
+    const onDown = (e) => {
+      if (progOpen && progRef.current && !progRef.current.contains(e.target)) setProgOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onDown);
+    };
+  }, [menuOpen, progOpen]);
+
+  const jump = (target) => {
+    setMenuOpen(false);
+    setProgOpen(false);
+  };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm">
-      <nav
-        aria-label="Main"
-        className="mx-auto flex min-h-[72px] max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8"
-      >
-        {/* Brand block */}
-        <a
-          href="#home"
-          onClick={anchorTo('home')}
-          className="flex min-w-0 items-center gap-3 whitespace-nowrap"
-        >
-          <Logo size={42} />
-          <span className="flex min-w-0 flex-col leading-tight">
-            <span className="font-display text-[15px] font-extrabold text-[#1F2937] sm:text-[17px]">
-              {IDENTITY.nameShort}
+    <header className="public-site sticky top-0 z-50 border-b border-[#DED9CE]">
+      {/* Utility strip: Arabic name + verified location + language switch */}
+      <div className="border-b border-[#DED9CE] bg-[#F7F5F0]">
+        <div className="mx-auto flex h-10 max-w-[1200px] items-center justify-between gap-3 px-5 sm:px-8 lg:px-12">
+          <p className="ed-ar-display truncate text-[13px] text-[#17212B]" lang="ar" dir="rtl">
+            {IDENTITY.nameArabic}
+          </p>
+          <div className="hidden items-center gap-4 md:flex">
+            <span className="ed-ui text-[11px] font-medium text-[#485561]" dir="ltr">
+              {t('identity.addressArea')} · {t('identity.session')}
             </span>
-            <span className="text-[11px] font-medium tracking-wide text-[#4B5563] sm:text-xs">
-              Islamic Foundation
-            </span>
-          </span>
-        </a>
-
-        {/* Center links (desktop) */}
-        <ul className="hidden items-center gap-1 lg:flex">
-          {LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                onClick={anchorTo(link.href.slice(1))}
-                className="relative rounded-lg px-3 py-2 text-[13.5px] font-semibold text-[#374151] transition-colors after:absolute after:-bottom-0.5 after:left-1/2 after:h-0.5 after:w-0 after:-translate-x-1/2 after:rounded-full after:bg-sky-600 after:transition-all after:duration-200 hover:text-sky-700 hover:after:w-3/4 focus-visible:text-sky-700"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        {/* Action buttons (desktop / tablet) */}
-        <div className="hidden items-center gap-2.5 sm:flex">
-          <a
-            href="#admissions"
-            onClick={anchorTo('admissions')}
-            className="inline-flex items-center rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-green-800 hover:shadow-md"
-          >
-            Apply
-          </a>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-sky-700 hover:shadow-md"
-          >
-            <LogIn size={16} strokeWidth={2.5} aria-hidden="true" />
-            Portal Login
-          </Link>
+            <LanguageSwitch />
+          </div>
+          <div className="md:hidden">
+            <LanguageSwitch compact />
+          </div>
         </div>
+      </div>
 
-        {/* Hamburger */}
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#1F2937] transition hover:border-sky-300 hover:text-sky-700 lg:hidden"
+      {/* Main navigation bar */}
+      <div className="bg-[#FFFFFF]">
+        <nav
+          aria-label={t('meta.primaryNav')}
+          className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[76px] lg:px-12"
         >
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </nav>
+          <a
+            href="#home"
+            onClick={(e) => {
+              anchorTo('home')(e);
+              jump();
+            }}
+            className="flex min-w-0 items-center gap-3"
+          >
+            <span className="ed-crest-frame inline-flex shrink-0">
+              <Logo size={44} />
+            </span>
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className={`ed-display text-[16px] sm:text-[19px] ${isRtl ? 'ed-ar-display text-[18px] sm:text-[19px]' : ''}`}>
+                <span className="sm:hidden">{isRtl ? t('identity.nameArabic') : IDENTITY.nameShort}</span>
+                <span className="hidden sm:inline">{isRtl ? t('identity.nameArabic') : t('identity.name')}</span>
+              </span>
+              <span className="ed-ui hidden truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[#485561] sm:block">
+                {isRtl ? t('identity.name') : t('identity.nameArabic')}
+              </span>
+            </span>
+          </a>
 
-      {/* Mobile drawer */}
-      {open && (
-        <div className="animate-menu-in border-t border-slate-200/80 bg-white/98 backdrop-blur-md lg:hidden">
-          <ul className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-6">
-            {LINKS.map((link) => (
-              <li key={link.href}>
+          {/* Desktop links */}
+          <ul className="hidden items-center gap-1 lg:flex">
+            {MAIN_LINKS.slice(0, 2).map((link) => (
+              <li key={link.target}>
                 <a
-                  href={link.href}
+                  href={`#${link.target}`}
                   onClick={(e) => {
-                    anchorTo(link.href.slice(1))(e);
-                    close();
+                    anchorTo(link.target)(e);
+                    jump();
                   }}
-                  className="block rounded-xl px-4 py-3 text-[15px] font-semibold text-[#374151] transition hover:bg-sky-50 hover:text-sky-700"
+                  className="ed-ui ed-link px-3 py-2 text-[13px] font-semibold text-[#17212B] transition-colors hover:text-[#0B6E99]"
                 >
-                  {link.label}
+                  {t(link.key)}
                 </a>
               </li>
             ))}
-            <li className="mt-3 flex flex-col gap-2.5 border-t border-slate-200/80 pt-4 sm:flex-row">
-              <a
-                href="#admissions"
-                onClick={(e) => {
-                  anchorTo('admissions')(e);
-                  close();
-                }}
-                className="inline-flex flex-1 items-center justify-center rounded-xl bg-green-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-green-800"
+
+            {/* Programmes dropdown */}
+            <li className="relative" ref={progRef}>
+              <button
+                type="button"
+                onClick={() => setProgOpen((v) => !v)}
+                aria-expanded={progOpen}
+                aria-haspopup="true"
+                className="ed-ui inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-semibold text-[#0B6E99] transition-colors hover:text-[#162B32]"
               >
-                Apply
-              </a>
-              <Link
-                to="/login"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-sky-700"
-              >
-                <LogIn size={16} strokeWidth={2.5} aria-hidden="true" />
-                Portal Login
-              </Link>
+                {t('nav.programmes')}
+                <ChevronDown size={14} className={progOpen ? 'rotate-180 transition-transform' : 'transition-transform'} aria-hidden="true" />
+              </button>
+              {progOpen && (
+                <div className="absolute inset-inline-start-0 top-full z-50 mt-1 w-64 border border-[#DED9CE] bg-[#FFFFFF] py-1 shadow-[0_14px_30px_-18px_rgba(23,33,43,0.35)]">
+                  <p className="ed-folio-index px-4 py-2">{t('meta.programmeNav')}</p>
+                  {PROGRAMME_LINKS.map((item) => (
+                    <a
+                      key={item.target}
+                      href={`#${item.target}`}
+                      onClick={(e) => {
+                        anchorTo(item.target)(e);
+                        jump();
+                      }}
+                      className="ed-ui flex items-center justify-between gap-3 px-4 py-2.5 text-[13px] font-semibold text-[#17212B] transition-colors hover:bg-[#E8F3F8] hover:text-[#0B6E99]"
+                    >
+                      <span>{t(item.key)}</span>
+                      <span className="ed-numeral text-[12px] text-[#0B6E99]">{item.num}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
             </li>
+
+            {MAIN_LINKS.slice(2).map((link) => (
+              <li key={link.target}>
+                <a
+                  href={`#${link.target}`}
+                  onClick={(e) => {
+                    anchorTo(link.target)(e);
+                    jump();
+                  }}
+                  className="ed-ui ed-link px-3 py-2 text-[13px] font-semibold text-[#17212B] transition-colors hover:text-[#0B6E99]"
+                >
+                  {t(link.key)}
+                </a>
+              </li>
+            ))}
           </ul>
+
+          <div className="flex items-center gap-2">
+            <Link
+              to="/login"
+              className="ed-ui hidden items-center gap-2 border border-[#162B32] px-4 py-2 text-[12px] font-bold text-[#162B32] transition-colors hover:bg-[#162B32] hover:text-[#F7F5F0] sm:inline-flex"
+            >
+              <LogIn size={14} aria-hidden="true" />
+              {t('nav.portal')}
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? t('meta.closeMenu') : t('meta.openMenu')}
+              aria-expanded={menuOpen}
+              className="ed-ui inline-flex h-10 w-10 items-center justify-center border border-[#DED9CE] text-[#17212B] transition-colors hover:border-[#0B6E99] hover:text-[#0B6E99] lg:hidden"
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Mobile drawer — full editorial sheet */}
+      {menuOpen && (
+        <div className="border-t border-[#DED9CE] bg-[#FFFFFF] lg:hidden">
+          <nav aria-label={t('meta.primaryNav')} className="mx-auto max-w-[1200px] px-5 py-5 sm:px-8">
+            <p className="ed-folio-index mb-2">{t('nav.exploreProgrammes')}</p>
+            <ul className="border-b border-[#DED9CE] pb-3">
+              {PROGRAMME_LINKS.map((item) => (
+                <li key={item.target}>
+                  <a
+                    href={`#${item.target}`}
+                    onClick={(e) => {
+                      anchorTo(item.target)(e);
+                      jump();
+                    }}
+                    className="ed-ui flex items-center justify-between py-2.5 text-[15px] font-semibold text-[#0B6E99]"
+                  >
+                    <span>{t(item.key)}</span>
+                    <span className="ed-numeral text-[12px]">{item.num}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <ul className="pt-2">
+              {MAIN_LINKS.map((link) => (
+                <li key={link.target}>
+                  <a
+                    href={`#${link.target}`}
+                    onClick={(e) => {
+                      anchorTo(link.target)(e);
+                      jump();
+                    }}
+                    className="ed-ui flex items-center justify-between py-3 text-[15px] font-semibold text-[#17212B]"
+                  >
+                    <span>{t(link.key)}</span>
+                    <span className="ed-numeral text-[12px] text-[#485561]">{link.num}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <Link
+              to="/login"
+              onClick={() => setMenuOpen(false)}
+              className="ed-ui mt-4 inline-flex w-full items-center justify-center gap-2 bg-[#162B32] px-5 py-3 text-sm font-bold text-[#F7F5F0]"
+            >
+              <LogIn size={15} aria-hidden="true" />
+              {t('nav.portal')}
+            </Link>
+          </nav>
         </div>
       )}
     </header>

@@ -1,31 +1,41 @@
 import Hero from '../components/home/Hero.jsx';
-import AboutSection from '../components/home/AboutSection.jsx';
-import EducationSystem from '../components/home/EducationSystem.jsx';
-import WhyChooseUs from '../components/home/WhyChooseUs.jsx';
-import AcademicCalendar from '../components/home/AcademicCalendar.jsx';
-import GallerySection from '../components/home/GallerySection.jsx';
-import AdmissionsJourney from '../components/home/AdmissionsJourney.jsx';
-import NewsSection from '../components/home/NewsSection.jsx';
+import IdentitySection from '../components/home/IdentitySection.jsx';
+import PhilosophySection from '../components/home/PhilosophySection.jsx';
+import WesternEducation from '../components/home/WesternEducation.jsx';
+import IslamiyyaSection from '../components/home/IslamiyyaSection.jsx';
+import TahfizSection from '../components/home/TahfizSection.jsx';
+import WeeklyRhythm from '../components/home/WeeklyRhythm.jsx';
+import DevelopmentContinuum from '../components/home/DevelopmentContinuum.jsx';
+import PhotoPlates from '../components/home/PhotoPlates.jsx';
+import CalendarLedger from '../components/home/CalendarLedger.jsx';
+import AdmissionsSection from '../components/home/AdmissionsSection.jsx';
+import FaqSection from '../components/home/FaqSection.jsx';
+import ContactSection from '../components/home/ContactSection.jsx';
 
 /**
- * Public homepage — complete ground-up redesign (public-homepage-refresh).
- * Fixed light design: milk background (#FAF9F6), dark-ash ink, sky-blue and
- * green accents. Navbar and footer live in PublicLayout.
+ * Public homepage — complete editorial redesign (Stage 3).
+ * Fourteen sections in EN / HA / AR with true RTL document flow.
+ * Navbar and footer live in PublicLayout.
  *
- * Section ids match the navbar: home · about · academics · calendar ·
- * admissions · contact (footer). Extras: why · gallery · news.
+ * Section anchors: home · about · philosophy · western · islamiyya · tahfiz ·
+ * rhythm · development · school-life · calendar · admissions · faq · contact.
  */
 export default function LandingPage() {
   return (
     <>
       <Hero />
-      <AboutSection />
-      <EducationSystem />
-      <WhyChooseUs />
-      <AcademicCalendar />
-      <GallerySection />
-      <AdmissionsJourney />
-      <NewsSection />
+      <IdentitySection />
+      <PhilosophySection />
+      <WesternEducation />
+      <IslamiyyaSection />
+      <TahfizSection />
+      <WeeklyRhythm />
+      <DevelopmentContinuum />
+      <PhotoPlates />
+      <CalendarLedger />
+      <AdmissionsSection />
+      <FaqSection />
+      <ContactSection />
     </>
   );
 }

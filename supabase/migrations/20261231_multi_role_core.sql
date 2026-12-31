@@ -286,10 +286,7 @@ create policy attendance_teacher_manage on public.attendance
   using (public.is_teacher_for_class(class_id))
   with check (
     public.is_teacher_for_class(class_id)
-    and exists (
-      select 1 from public.students s
-      where public.student_belongs_to_class(attendance.student_id, attendance.class_id)
-    )
+    and public.student_belongs_to_class(attendance.student_id, attendance.class_id)
   );
 
 drop policy if exists attendance_family_read on public.attendance;

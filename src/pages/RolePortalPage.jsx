@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, CalendarCheck, GraduationCap, LogOut, Megaphone, RefreshCw, Save, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -222,12 +222,12 @@ export default function RolePortalPage() {
               <h2 className="text-lg font-extrabold">Enter assessment result</h2>
               <p className="mt-1 text-sm text-slate-500">Results are saved as drafts. Only published results are visible to parents and students.</p>
               <form onSubmit={submitResult} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                <Field label="Student"><select required value={resultForm.student_id} onChange={(e)=>setResultForm(f=>({...f,student_id:e.target.value}))} className="field"><option value="">Select student</option>{roster.map(s=><option key={s.id} value={s.id}>{s.full_name}</option>)}</select></Field>
-                <Field label="Subject"><select required value={resultForm.subject_id} onChange={(e)=>setResultForm(f=>({...f,subject_id:e.target.value}))} className="field"><option value="">Select subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-                <Field label="Term"><select value={resultForm.term} onChange={(e)=>setResultForm(f=>({...f,term:e.target.value}))} className="field"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></Field>
-                <Field label="Assessment"><input required value={resultForm.assessment_name} onChange={(e)=>setResultForm(f=>({...f,assessment_name:e.target.value}))} className="field"/></Field>
-                <Field label="Score"><input required type="number" min="0" step="0.01" value={resultForm.score} onChange={(e)=>setResultForm(f=>({...f,score:e.target.value}))} className="field"/></Field>
-                <Field label="Maximum score"><input required type="number" min="1" step="0.01" value={resultForm.max_score} onChange={(e)=>setResultForm(f=>({...f,max_score:e.target.value}))} className="field"/></Field>
+                <Field label="Student"><select required value={resultForm.student_id} onChange={(e)=>setResultForm(f=>({...f,student_id:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="">Select student</option>{roster.map(s=><option key={s.id} value={s.id}>{s.full_name}</option>)}</select></Field>
+                <Field label="Subject"><select required value={resultForm.subject_id} onChange={(e)=>setResultForm(f=>({...f,subject_id:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="">Select subject</option>{subjects.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+                <Field label="Term"><select value={resultForm.term} onChange={(e)=>setResultForm(f=>({...f,term:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option>First Term</option><option>Second Term</option><option>Third Term</option></select></Field>
+                <Field label="Assessment"><input required value={resultForm.assessment_name} onChange={(e)=>setResultForm(f=>({...f,assessment_name:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field>
+                <Field label="Score"><input required type="number" min="0" step="0.01" value={resultForm.score} onChange={(e)=>setResultForm(f=>({...f,score:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field>
+                <Field label="Maximum score"><input required type="number" min="1" step="0.01" value={resultForm.max_score} onChange={(e)=>setResultForm(f=>({...f,max_score:e.target.value}))} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"/></Field>
                 <button disabled={saving || !roster.length} className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50 sm:col-span-2 lg:col-span-3">{saving ? 'Saving…' : 'Save result draft'}</button>
               </form>
             </section>

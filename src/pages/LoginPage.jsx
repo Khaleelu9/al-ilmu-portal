@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
 
 import Logo from '../components/common/Logo.jsx';
@@ -21,7 +21,6 @@ function roleHome(role) {
 export default function LoginPage() {
   const { configured, isAuthenticated, user, initialising, signIn } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const toast = useToast();
 
   const [email, setEmail] = useState('');

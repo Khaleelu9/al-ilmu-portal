@@ -3,6 +3,7 @@ import {
   BookOpen,
   CalendarDays,
   ClipboardCheck,
+  ClipboardList,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,6 +31,7 @@ const NAV = [
   { to: '/dashboard/attendance', label: 'Attendance', icon: ClipboardCheck },
   { to: '/dashboard/timetable', label: 'Timetable', icon: CalendarDays },
   { to: '/dashboard/accounts', label: 'School Accounts', icon: UserPlus },
+  { to: '/dashboard/operations', label: 'School Operations', icon: ClipboardList },
   { to: '/dashboard/profile', label: 'My Profile', icon: UserRound },
 ];
 

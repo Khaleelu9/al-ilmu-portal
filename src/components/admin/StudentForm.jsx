@@ -65,6 +65,7 @@ export default function StudentForm({
   const [form, setForm] = useState(() => ({
     ...EMPTY_STUDENT,
     ...(initial || {}),
+    fee_student_type: initial?.fee_student_type || 'returning',
     // the two UI-only fields are never sent to the database
     islamiyya_category: '',
   }));

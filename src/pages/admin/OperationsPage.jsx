@@ -57,7 +57,7 @@ export default function OperationsPage() {
       // operations screen usable until that migration is deployed remotely.
       try {
         const [catalog, bank] = await Promise.all([
-          db().from('school_fee_schedules').select('id, track_code, student_type, level_code, term_code, printed_total, printed_total_with_feeding, printed_total_without_feeding, calculated_total, requires_confirmation, confirmation_note').eq('is_active', true).order('track_code').order('level_code').order('term_code'),
+          db().from('school_fee_schedules').select('id, track_code, student_type, level_code, term_code, printed_total, printed_total_with_feeding, printed_total_without_feeding, calculated_total, requires_confirmation, confirmation_note, confirmed_at').eq('is_active', true).order('track_code').order('level_code').order('term_code'),
           db().from('school_payment_instructions').select('id, bank_name, account_number, account_name_printed_page_1, account_name_printed_pages_2_4, confirmed_account_name, is_verified').eq('is_active', true),
         ]);
         if (catalog.error) throw catalog.error;
@@ -309,11 +309,12 @@ export default function OperationsPage() {
               </div>)}
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[720px] text-left text-sm">
-                  <thead><tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><th className="py-2 pr-3">Track</th><th className="py-2 pr-3">Student</th><th className="py-2 pr-3">Level</th><th className="py-2 pr-3">Term</th><th className="py-2 pr-3">Printed total</th><th className="py-2 pr-3">Status</th><th className="py-2">Action</th></tr></thead>
+                  <thead><tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500"><th className="py-2 pr-3">Track</th><th className="py-2 pr-3">Student</th><th className="py-2 pr-3">Level</th><th className="py-2 pr-3">Term</th><th className="py-2 pr-3">Printed total</th><th className="py-2 pr-3">Component sum</th><th className="py-2 pr-3">Status</th><th className="py-2">Action</th></tr></thead>
                   <tbody>{officialFeeSchedules.map((f)=><tr key={f.id} className="border-b border-slate-100 align-top">
                     <td className="py-2 pr-3 capitalize">{f.track_code.replaceAll('_',' ')}</td><td className="py-2 pr-3 capitalize">{f.student_type.replace('_',' ')}</td><td className="py-2 pr-3 capitalize">{f.level_code}</td><td className="py-2 pr-3 capitalize">{f.term_code}</td>
                     <td className="py-2 pr-3">{f.printed_total_with_feeding != null ? <>{money(f.printed_total_with_feeding)} with feeding<br/><span className="text-xs text-slate-500">{money(f.printed_total_without_feeding)} without feeding</span></> : money(f.printed_total)}</td>
-                    <td className="py-2 pr-3">{f.requires_confirmation ? <span className="font-bold text-amber-700">Needs confirmation</span> : <span className="font-bold text-emerald-700">Confirmed / no discrepancy</span>}{f.confirmation_note && <p className="mt-1 max-w-[240px] text-xs text-slate-500">{f.confirmation_note}</p>}</td>
+                    <td className="py-2 pr-3">{f.calculated_total == null ? 'Not itemised' : money(f.calculated_total)}</td>
+                    <td className="py-2 pr-3">{f.requires_confirmation ? <span className="font-bold text-amber-700">Needs confirmation</span> : <span className="font-bold text-emerald-700">{f.confirmed_at ? 'Admin confirmed' : 'No discrepancy flagged'}</span>}{f.confirmation_note && <p className="mt-1 max-w-[240px] text-xs text-slate-500">{f.confirmation_note}</p>}</td>
                     <td className="py-2">{f.requires_confirmation && <button disabled={saving} onClick={()=>confirmOfficialFee(f.id)} className="rounded-lg border border-amber-300 px-2 py-1 text-xs font-bold text-amber-800 disabled:opacity-50">Mark confirmed</button>}</td>
                   </tr>)}</tbody>
                 </table>

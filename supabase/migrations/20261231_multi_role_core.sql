@@ -162,7 +162,7 @@ set search_path = public
 as $body$
   select s.id, s.admission_no, s.full_name, s.gender, s.status
   from public.students s
-  where s.class_id = p_class_id
+  where s.class_id = p_class_id and s.status = 'Active'
     and (public.is_admin() or public.is_teacher_for_class(p_class_id))
   order by s.full_name;
 $body$;
@@ -171,7 +171,11 @@ $body$;
 create or replace function public.student_belongs_to_class(p_student_id uuid, p_class_id uuid)
 returns boolean language sql stable security definer set search_path = public
 as $body$
-  select exists (select 1 from public.students s where s.id = p_student_id and s.class_id = p_class_id);
+  select exists (
+    select 1 from public.students s
+    where s.id = p_student_id and s.class_id = p_class_id
+      and (public.is_admin() or public.is_teacher_for_class(p_class_id))
+  );
 $body$;
 
 create or replace function public.is_parent_for_class(p_class_id uuid)

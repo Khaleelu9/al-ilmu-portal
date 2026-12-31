@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import RolePortalPage from './pages/RolePortalPage.jsx';
 
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import StudentsPage from './pages/admin/StudentsPage.jsx';
@@ -18,12 +19,14 @@ import StaffPage from './pages/admin/StaffPage.jsx';
 import ClassesPage from './pages/admin/ClassesPage.jsx';
 import AttendancePage from './pages/admin/AttendancePage.jsx';
 import TimetablePage from './pages/admin/TimetablePage.jsx';
+import AccountsPage from './pages/admin/AccountsPage.jsx';
+import OperationsPage from './pages/admin/OperationsPage.jsx';
 
 /**
  * Route guard.
  *  - not signed in      → /login
  *  - Supabase missing   → setup gate (the public site still works)
- *  - wrong role         → a clear "not enabled" screen, never a silent 404
+ *  - wrong role         → a clear access-denied screen, never a silent 404
  */
 function Protected({ children, allow }) {
   const { configured, isAuthenticated, initialising, role, signOut } = useAuth();
@@ -57,10 +60,9 @@ function RoleDenied({ role, onSignOut }) {
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-strong">
           Signed in as {role || 'unknown role'}
         </p>
-        <h1 className="mt-2 text-xl font-extrabold text-ink">This area is not enabled yet</h1>
+        <h1 className="mt-2 text-xl font-extrabold text-ink">Access not authorised</h1>
         <p className="mt-3 text-sm leading-relaxed text-ink-2">
-          Phase 1 opens the Central Administrator dashboard only. Teacher, Parent and Student
-          accounts arrive in a later phase.
+          This account does not have permission to open this portal. Contact the school administrator if you believe this is a mistake.
         </p>
         <button
           type="button"
@@ -85,6 +87,11 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
+      {/* Separate least-privilege portals for provisioned school accounts */}
+      <Route path="/teacher" element={<Protected allow={['teacher']}><RolePortalPage /></Protected>} />
+      <Route path="/parent" element={<Protected allow={['parent']}><RolePortalPage /></Protected>} />
+      <Route path="/student" element={<Protected allow={['student']}><RolePortalPage /></Protected>} />
+
       {/* Central administrator portal — Phase 1 is admin-only */}
       <Route
         path="/dashboard"
@@ -103,6 +110,8 @@ export default function App() {
         <Route path="attendance" element={<AttendancePage />} />
         <Route path="timetable" element={<TimetablePage />} />
         <Route path="profile" element={<ProfilePage />} />
+        <Route path="accounts" element={<AccountsPage />} />
+        <Route path="operations" element={<OperationsPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

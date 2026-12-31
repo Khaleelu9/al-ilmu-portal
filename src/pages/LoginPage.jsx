@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
 
 import Logo from '../components/common/Logo.jsx';
@@ -14,10 +14,13 @@ import { schoolInfo } from '../data/mockData.js';
  * Central administrator sign-in — Supabase Auth email + password.
  * No demo accounts: the only way in is a real provisioned account.
  */
+function roleHome(role) {
+  return ({ admin: '/dashboard', teacher: '/teacher', parent: '/parent', student: '/student' })[role] || null;
+}
+
 export default function LoginPage() {
-  const { configured, isAuthenticated, isAdmin, initialising, signIn } = useAuth();
+  const { configured, isAuthenticated, user, initialising, signIn } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const toast = useToast();
 
   const [email, setEmail] = useState('');
@@ -31,10 +34,8 @@ export default function LoginPage() {
   if (!configured) return <SetupGate />;
 
   if (!initialising && isAuthenticated) {
-    const from = location.state?.from;
-    if (isAdmin) return <Navigate to={from || '/dashboard'} replace />;
-    // Signed in but not the admin — App.jsx shows the RoleDenied screen.
-    return <Navigate to="/dashboard" replace />;
+    const destination = roleHome(user?.role);
+    return <Navigate to={destination || '/'} replace />;
   }
 
   async function handleSignIn(e) {
@@ -43,15 +44,13 @@ export default function LoginPage() {
     setBusy(true);
     try {
       const profile = await signIn(email, password);
-      if (profile && profile.role !== 'admin') {
-        setError(
-          'This account exists but is not the Central Administrator. Phase 1 only opens the admin portal.',
-        );
+      if (!profile?.role || !roleHome(profile.role)) {
+        setError('Your account has not been assigned a school role yet. Contact the school administrator.');
         setBusy(false);
         return;
       }
       toast.push('Welcome back.');
-      navigate('/dashboard', { replace: true });
+      navigate(roleHome(profile.role), { replace: true });
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -94,7 +93,7 @@ export default function LoginPage() {
 
         <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-gold-tint px-3 py-1.5 text-[12px] font-extrabold uppercase tracking-wide text-gold-strong ring-1 ring-gold/40">
           <ShieldCheck size={14} strokeWidth={2.6} aria-hidden="true" />
-          Central Administrator
+          School Portal Access
         </span>
 
         <h1 className="mt-3 text-2xl font-extrabold text-ink">Sign in to the portal</h1>
@@ -133,7 +132,7 @@ export default function LoginPage() {
             <form onSubmit={handleForgot} className="mt-5 flex flex-col gap-4">
               <label className="block">
                 <span className="mb-1.5 block text-[13px] font-bold text-ink">
-                  Administrator email
+                  Account email
                 </span>
                 <span className="relative block">
                   <Mail

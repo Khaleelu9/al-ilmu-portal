@@ -81,6 +81,32 @@ as $$
   );
 $$;
 
+-- Non-admin users must never promote themselves or change their own role.
+create or replace function public.protect_profile_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if auth.role() <> 'service_role' and auth.uid() is not null and not public.is_admin() then
+    if tg_op = 'INSERT' then
+      if new.role <> 'student' then
+        raise exception 'New accounts cannot assign their own role';
+      end if;
+    elsif new.role is distinct from old.role then
+      raise exception 'Only a central administrator may change account roles';
+    end if;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists profiles_protect_role on public.profiles;
+create trigger profiles_protect_role
+  before insert or update on public.profiles
+  for each row execute function public.protect_profile_role();
+
 drop trigger if exists profiles_touch_updated_at on public.profiles;
 create trigger profiles_touch_updated_at
   before update on public.profiles
@@ -101,7 +127,7 @@ begin
     new.id,
     new.email,
     coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'),
-    coalesce(new.raw_user_meta_data ->> 'role', 'student')
+    'student'
   )
   on conflict (id) do nothing;
   return new;
@@ -649,6 +675,11 @@ on conflict (id) do nothing;
 
 -- Admins manage the objects; images are served through short-lived signed URLs
 -- so photographs are never publicly listable.
+drop policy if exists "Admins view photos" on storage.objects;
+create policy "Admins view photos"
+  on storage.objects for select to authenticated
+  using (bucket_id in ('student-photos', 'staff-photos') and public.is_admin());
+
 drop policy if exists "Admins upload photos" on storage.objects;
 create policy "Admins upload photos"
   on storage.objects for insert to authenticated
@@ -699,7 +730,7 @@ create policy "profiles_update_own"
 drop policy if exists "profiles_admin_insert" on public.profiles;
 create policy "profiles_admin_insert"
   on public.profiles for insert to authenticated
-  with check (id = auth.uid() or public.is_admin());
+  with check ((id = auth.uid() and role = 'student') or public.is_admin());
 
 drop policy if exists "profiles_admin_delete" on public.profiles;
 create policy "profiles_admin_delete"
@@ -735,6 +766,11 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on all functions in schema public to authenticated;
+
+-- Privileged SECURITY DEFINER functions are not general-purpose API methods.
+revoke all on function public.promote_to_admin(text) from public, anon, authenticated;
+grant execute on function public.promote_to_admin(text) to service_role;
+revoke all on function public.next_admission_no() from public, anon, authenticated;
 
 -- Make PostgREST pick up the new functions/grants immediately.
 notify pgrst, 'reload schema';

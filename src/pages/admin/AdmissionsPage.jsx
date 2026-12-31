@@ -5,6 +5,7 @@ import {
 import { db, errorMessage } from '../../lib/supabase.js';
 
 const STATUSES = ['pending', 'under_review', 'interview_scheduled', 'assessed', 'approved', 'declined'];
+const FEE_LEVELS = [['nursery','Pre-Nursery / Nursery'],['primary','Primary'],['secondary','Secondary (JSS)'],['ummahat','Ummahat']];
 const FEE_TRACKS = [
   ['integrated', 'Integrated (Conventional + Islamiyyah + Tahfeez)'],
   ['conventional', 'Conventional Section Only'],
@@ -42,6 +43,8 @@ export default function AdmissionsPage() {
   const [confirmedSectionId, setConfirmedSectionId] = useState('');
   const [confirmedClassId, setConfirmedClassId] = useState('');
   const [feeTrackCode, setFeeTrackCode] = useState('');
+  const [feeLevelCode, setFeeLevelCode] = useState('');
+  const [feeStudentType, setFeeStudentType] = useState('new_intake');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -79,6 +82,8 @@ export default function AdmissionsPage() {
     setConfirmedSectionId(selected?.confirmed_section_id || selected?.requested_section_id || '');
     setConfirmedClassId(selected?.confirmed_class_id || selected?.requested_class_id || '');
     setFeeTrackCode(selected?.fee_track_code || '');
+    setFeeLevelCode(selected?.fee_level_code || '');
+    setFeeStudentType(selected?.fee_student_type || 'new_intake');
   }, [selected?.id]);
 
   const filtered = useMemo(() => {
@@ -121,6 +126,10 @@ export default function AdmissionsPage() {
       setError('Complete the assessment stage before approving an application.');
       return;
     }
+    if (!feeLevelCode) {
+      setError('Assign the fee level (Nursery, Primary, Secondary or Ummahat) before approval.');
+      return;
+    }
     if (!feeTrackCode) {
       setError('Assign the official fee programme/track before approval.');
       return;
@@ -157,6 +166,8 @@ export default function AdmissionsPage() {
         section_id: confirmedSectionId,
         class_id: confirmedClassId,
         fee_track_code: feeTrackCode,
+        fee_level_code: feeLevelCode,
+        fee_student_type: feeStudentType,
         previous_school: selected.previous_school || null,
         medical_info: selected.medical_info || null,
         status: 'Active',
@@ -170,6 +181,8 @@ export default function AdmissionsPage() {
           confirmed_section_id: confirmedSectionId,
           confirmed_class_id: confirmedClassId,
           fee_track_code: feeTrackCode,
+          fee_level_code: feeLevelCode,
+          fee_student_type: feeStudentType,
           assessment_notes: assessmentNotes || null,
           student_id: student.id,
           fees_verified: false,
@@ -305,6 +318,15 @@ export default function AdmissionsPage() {
                   </select>
                   <span className="mt-1 block text-xs font-normal text-slate-500">This is assigned by management; it is separate from the student's educational section and class.</span>
                 </label>
+                <label className="block text-sm font-bold">Fee level *
+                  <select value={feeLevelCode} disabled={selected.status === 'approved'} onChange={(e) => setFeeLevelCode(e.target.value)} className={field}>
+                    <option value="">Select fee level</option>
+                    {FEE_LEVELS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </label>
+                <div className="rounded-lg bg-slate-50 px-3 py-2.5 text-sm sm:col-span-2">
+                  <span className="font-bold">Intake category:</span> New intake (public admission application)
+                </div>
                 <label className="block text-sm font-bold sm:col-span-2">Review notes
                   <textarea rows={2} value={reviewNotes} disabled={selected.status === 'approved'} onChange={(e) => setReviewNotes(e.target.value)} className={field} />
                 </label>
@@ -335,6 +357,8 @@ export default function AdmissionsPage() {
                         confirmed_section_id: confirmedSectionId || null,
                         confirmed_class_id: confirmedClassId || null,
                         fee_track_code: feeTrackCode || null,
+                        fee_level_code: feeLevelCode || null,
+                        fee_student_type: feeStudentType,
                       })}
                       className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
                     >

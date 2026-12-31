@@ -151,12 +151,13 @@ export default function OperationsPage() {
       const amount = Number(invoice.amount_due);
       if (!invoice.student_id || !invoice.title.trim() || !Number.isFinite(amount) || amount < 0) throw new Error('Select a student and enter a valid invoice amount.');
       if (invoice.school_fee_schedule_id && selectedOfficialSchedule?.requires_confirmation) throw new Error('This fee total requires management confirmation before invoicing.');
-      const { error: e2 } = await db().from('fee_invoices').insert({
+      const invoicePayload = {
         student_id: invoice.student_id, title: invoice.title.trim(), amount_due: amount, due_on: invoice.due_on || null,
         fee_structure_id: invoice.fee_structure_id || null,
-        school_fee_schedule_id: invoice.school_fee_schedule_id || null,
         session_id: selectedOfficialSchedule?.session_id || null,
-      });
+      };
+      if (invoice.school_fee_schedule_id) invoicePayload.school_fee_schedule_id = invoice.school_fee_schedule_id;
+      const { error: e2 } = await db().from('fee_invoices').insert(invoicePayload);
       if (e2) throw e2;
       setNotice('Fee invoice created. Online payment is not connected; payments are verified at the school office.');
       setInvoice((f) => ({ ...f, amount_due: '', school_fee_schedule_id: '' }));

@@ -80,7 +80,7 @@ create policy school_fee_schedules_parent_admin_read
   on public.school_fee_schedules for select to authenticated
   using (
     public.is_admin()
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
+    or (requires_confirmation = false and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent'))
   );
 
 drop policy if exists school_fee_schedules_admin_manage on public.school_fee_schedules;
@@ -93,7 +93,10 @@ create policy school_fee_items_parent_admin_read
   on public.school_fee_schedule_items for select to authenticated
   using (
     public.is_admin()
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
+    or (
+      exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
+      and exists (select 1 from public.school_fee_schedules f where f.id = schedule_id and f.requires_confirmation = false)
+    )
   );
 
 drop policy if exists school_fee_items_admin_manage on public.school_fee_schedule_items;
@@ -106,7 +109,10 @@ create policy school_payment_instructions_parent_admin_read
   on public.school_payment_instructions for select to authenticated
   using (
     public.is_admin()
-    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
+    or (
+      is_verified = true and confirmed_account_name is not null
+      and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
+    )
   );
 
 drop policy if exists school_payment_instructions_admin_manage on public.school_payment_instructions;

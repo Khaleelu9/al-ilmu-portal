@@ -3,7 +3,7 @@
 **Date:** 31 December 2026
 **Branch:** `design/master-redesign` (created from `main` at `29c1459`)
 **Project root:** `C:\Users\Ibahr\DevelopmentAssistant\al-ilmu-portal`
-**Status:** Stage 1 → 3 complete and verified locally. **Not pushed, not deployed.** `main` remains the previously deployed version.
+**Status:** Stage 1 → 3 complete, verified, merged into `main` and deployed to GitHub Pages (31 December 2026, with explicit approval). The favicon was also fixed to use multi-size PNG/ICO icons generated from the official badge; the old interim `logo.svg` is no longer an icon candidate.
 
 ---
 
@@ -54,4 +54,4 @@ Screenshots: `C:\Users\Ibahr\AppData\Local\Temp\opencode\stage3_shots\` (1440 EN
 
 ## 4. Handoff / next step
 
-The work is committed only on `design/master-redesign`. To go live, Ibrahim must explicitly approve pushing and deploying: merge into `main` (or fast-forward `main` to this branch) so `.github/workflows/deploy.yml` builds and publishes to GitHub Pages with the repository Supabase secrets. No push or deploy has been performed.
+Merged into `main` with the parallel `440fe9d` multi-role portal commit preserved (no force-push), and deployed by `.github/workflows/deploy.yml`. To update the site later, commit on `main` and push; no further deploy is pending.

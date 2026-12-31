@@ -83,6 +83,12 @@ create policy "profiles_admin_delete"
   to authenticated
   using (public.is_admin());
 
+-- Signed URLs require SELECT permission on private storage objects.
+drop policy if exists "Admins view photos" on storage.objects;
+create policy "Admins view photos"
+  on storage.objects for select to authenticated
+  using (bucket_id in ('student-photos', 'staff-photos') and public.is_admin());
+
 -- These SECURITY DEFINER functions must not be callable by ordinary users.
 -- Promotion is reserved for trusted SQL Editor / service-role administration.
 revoke all on function public.promote_to_admin(text) from public, anon, authenticated;

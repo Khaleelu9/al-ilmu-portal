@@ -6,6 +6,8 @@ import DashboardLayout from './layouts/DashboardLayout.jsx';
 import SetupGate from './components/common/SetupGate.jsx';
 
 import LandingPage from './pages/LandingPage.jsx';
+import ApplyPage from './pages/ApplyPage.jsx';
+import ActivatePage from './pages/ActivatePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -13,6 +15,7 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import RolePortalPage from './pages/RolePortalPage.jsx';
 
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import AdmissionsPage from './pages/admin/AdmissionsPage.jsx';
 import StudentsPage from './pages/admin/StudentsPage.jsx';
 import StudentProfilePage from './pages/admin/StudentProfilePage.jsx';
 import StaffPage from './pages/admin/StaffPage.jsx';
@@ -82,6 +85,8 @@ export default function App() {
       {/* Public site */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/apply" element={<ApplyPage />} />
+        <Route path="/activate" element={<ActivatePage />} />
       </Route>
 
       <Route path="/login" element={<LoginPage />} />
@@ -102,6 +107,7 @@ export default function App() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="admissions" element={<AdmissionsPage />} />
         <Route path="students" element={<StudentsPage />} />
         <Route path="students/new" element={<StudentsPage mode="register" />} />
         <Route path="students/:id" element={<StudentProfilePage />} />

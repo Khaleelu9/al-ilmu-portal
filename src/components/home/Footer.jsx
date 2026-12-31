@@ -14,6 +14,7 @@ const PROGRAMMES = [
 const QUICK = [
   { key: 'nav.about', target: 'about' },
   { key: 'nav.philosophy', target: 'philosophy' },
+  { key: 'nav.meals', target: 'feeding' },
   { key: 'nav.calendar', target: 'calendar' },
   { key: 'nav.admissions', target: 'admissions' },
   { key: 'nav.contact', target: 'contact' },
@@ -88,6 +89,14 @@ export default function Footer() {
                 </li>
               ))}
               <li className="pt-1">
+                <Link
+                  to="/apply"
+                  className="ed-ui inline-flex items-center gap-1.5 text-[13px] font-bold text-[#F7F5F0] hover:underline"
+                >
+                  {t('nav.apply')}
+                </Link>
+              </li>
+              <li>
                 <Link
                   to="/login"
                   className="ed-ui inline-flex items-center gap-1.5 text-[13px] font-bold text-[#9AD1EA] hover:underline"

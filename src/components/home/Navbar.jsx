@@ -10,6 +10,7 @@ import { IDENTITY, anchorTo } from '../../lib/siteIdentity.js';
 const MAIN_LINKS = [
   { key: 'nav.about', target: 'about', num: '01' },
   { key: 'nav.philosophy', target: 'philosophy', num: '02' },
+  { key: 'nav.meals', target: 'feeding', num: '07' },
   { key: 'nav.calendar', target: 'calendar', num: '09' },
   { key: 'nav.admissions', target: 'admissions', num: '10' },
   { key: 'nav.contact', target: 'contact', num: '12' },
@@ -138,7 +139,7 @@ export default function Navbar() {
                 <span className="sm:hidden">{isRtl ? t('identity.nameArabic') : IDENTITY.nameShort}</span>
                 <span className="hidden sm:inline">{isRtl ? t('identity.nameArabic') : t('identity.name')}</span>
               </span>
-              <span className="ed-ui hidden truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[#485561] sm:block">
+              <span className={`ed-ui hidden truncate font-semibold uppercase text-[#485561] sm:block ${isRtl ? 'text-[9px] tracking-[0.05em]' : 'text-[10px] tracking-[0.14em]'}`}>
                 {isRtl ? t('identity.name') : t('identity.nameArabic')}
               </span>
             </span>
@@ -212,6 +213,12 @@ export default function Navbar() {
 
           <div className="flex items-center gap-2">
             <Link
+              to="/apply"
+              className="ed-ui hidden items-center gap-2 bg-[#0B6E99] px-4 py-2 text-[12px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#162B32] xl:inline-flex"
+            >
+              {t('nav.apply')}
+            </Link>
+            <Link
               to="/login"
               className="ed-ui hidden items-center gap-2 border border-[#162B32] px-4 py-2 text-[12px] font-bold text-[#162B32] transition-colors hover:bg-[#162B32] hover:text-[#F7F5F0] sm:inline-flex"
             >
@@ -271,14 +278,23 @@ export default function Navbar() {
                 </li>
               ))}
             </ul>
-            <Link
-              to="/login"
-              onClick={() => setMenuOpen(false)}
-              className="ed-ui mt-4 inline-flex w-full items-center justify-center gap-2 bg-[#162B32] px-5 py-3 text-sm font-bold text-[#F7F5F0]"
-            >
-              <LogIn size={15} aria-hidden="true" />
-              {t('nav.portal')}
-            </Link>
+            <div className="mt-4 grid gap-2">
+              <Link
+                to="/apply"
+                onClick={() => setMenuOpen(false)}
+                className="ed-ui inline-flex w-full items-center justify-center gap-2 bg-[#0B6E99] px-5 py-3 text-sm font-bold text-[#F7F5F0]"
+              >
+                {t('nav.apply')}
+              </Link>
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="ed-ui inline-flex w-full items-center justify-center gap-2 border border-[#162B32] px-5 py-3 text-sm font-bold text-[#162B32]"
+              >
+                <LogIn size={15} aria-hidden="true" />
+                {t('nav.portal')}
+              </Link>
+            </div>
           </nav>
         </div>
       )}

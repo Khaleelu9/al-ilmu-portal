@@ -243,12 +243,18 @@ export default function LoginPage() {
           </form>
         )}
 
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
           <Link
             to="/"
             className="inline-flex items-center gap-1.5 text-sm font-bold text-navy hover:underline"
           >
             <ArrowLeft size={15} /> Back to website
+          </Link>
+          <Link
+            to="/activate"
+            className="text-sm font-bold text-navy hover:underline"
+          >
+            Activate a family account
           </Link>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink-2">
             <KeyRound size={14} className="text-emerald" aria-hidden="true" />

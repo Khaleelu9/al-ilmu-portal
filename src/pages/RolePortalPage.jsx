@@ -241,7 +241,7 @@ export default function RolePortalPage() {
               {currentStudent ? <div className="mt-4 grid gap-3 sm:grid-cols-3">
                 <Summary icon={<GraduationCap/>} label="Student" value={currentStudent.full_name}/>
                 <Summary icon={<BookOpen/>} label="Admission number" value={currentStudent.admission_no}/>
-                <Summary icon={<Wallet/>} label="Outstanding balance" value={money(balance)}/>
+                <Summary icon={<Wallet/>} label="Billed less payments" value={money(balance)}/>
               </div> : <p className="mt-3 text-sm text-slate-500">No student account has been linked to this login yet. Contact the school administrator.</p>}
             </section>
             {currentStudent && <div className="grid gap-5 lg:grid-cols-2">
@@ -252,7 +252,7 @@ export default function RolePortalPage() {
                 {familyData.results.length ? familyData.results.map((r)=><Row key={r.id} left={<><b>{r.subjects?.name || 'Subject'}</b><span className="block text-xs text-slate-500">{r.term} · {r.assessment_name}</span></>} right={`${r.score} / ${r.max_score}`}/>) : <Empty>No results have been published yet.</Empty>}
               </Panel>
               <Panel title="School fees" icon={<Wallet/>}>
-                <div className="mb-3 rounded-xl bg-slate-50 p-3"><p className="text-xs font-semibold text-slate-500">Total billed</p><p className="text-xl font-extrabold">{money(totalInvoiced)}</p><p className="mt-1 text-xs font-semibold text-slate-500">Payments recorded: {money(totalPaid)}</p></div>
+                <div className="mb-3 rounded-xl bg-slate-50 p-3"><p className="text-xs font-semibold text-slate-500">Total billed</p><p className="text-xl font-extrabold">{money(totalInvoiced)}</p><p className="mt-1 text-xs font-semibold text-slate-500">Payments recorded: {money(totalPaid)}</p><p className="mt-2 text-xs text-slate-500">This is a running total; payments are not yet allocated to individual invoices.</p></div>
                 {familyData.invoices.length ? familyData.invoices.map((x)=><Row key={x.id} left={<>{x.title}<span className="block text-xs text-slate-500">Due {dateLabel(x.due_on)}</span></>} right={money(x.amount_due)}/>) : <Empty>No fee invoices have been issued.</Empty>}
               </Panel>
               <Panel title="Recent payments" icon={<Wallet/>}>

@@ -675,6 +675,11 @@ on conflict (id) do nothing;
 
 -- Admins manage the objects; images are served through short-lived signed URLs
 -- so photographs are never publicly listable.
+drop policy if exists "Admins view photos" on storage.objects;
+create policy "Admins view photos"
+  on storage.objects for select to authenticated
+  using (bucket_id in ('student-photos', 'staff-photos') and public.is_admin());
+
 drop policy if exists "Admins upload photos" on storage.objects;
 create policy "Admins upload photos"
   on storage.objects for insert to authenticated

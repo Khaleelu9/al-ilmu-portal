@@ -47,7 +47,7 @@ export default function OperationsPage() {
         db().from('fee_structures').select('id, title, amount, class_id, is_active').order('created_at', { ascending: false }),
         db().from('meal_subscriptions').select('id, student_id, opted_in, students(full_name, admission_no)').order('created_at', { ascending: false }),
         db().from('notifications').select('id, title, body, audience_role, created_at').order('created_at', { ascending: false }).limit(15),
-        db().from('academic_sessions').select('id, name').order('start_date', { ascending: false }),
+        db().from('academic_sessions').select('id, name').order('starts_on', { ascending: false }),
       ]);
       for (const x of [st, cl, se, su, dr, inv, pay, ann, fs, ml, nt, sn]) if (x.error) throw x.error;
       setStudents(st.data || []); setClasses(cl.data || []); setSections(se.data || []); setSubjects(su.data || []);

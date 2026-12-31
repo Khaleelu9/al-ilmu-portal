@@ -151,7 +151,24 @@ as $$
   from public.student_profile_links l
   join public.students s on s.id = l.student_id
   where l.profile_id = auth.uid();
-$$;
+$;
+
+-- Teachers receive only the minimum roster fields needed for attendance and
+-- classroom work; registration contacts and medical fields remain private.
+create or replace function public.teacher_class_roster(p_class_id uuid)
+returns table (id uuid, admission_no text, full_name text, gender text, status text)
+language sql stable security definer
+set search_path = public
+as $
+  select s.id, s.admission_no, s.full_name, s.gender, s.status
+  from public.students s
+  where s.class_id = p_class_id
+    and (public.is_admin() or public.is_teacher_for_class(p_class_id))
+  order by s.full_name;
+$;
+
+revoke all on function public.my_linked_students() from public, anon;
+revoke all on function public.teacher_class_roster(uuid) from public, anon;
 
 -- Enable RLS on new tables.
 alter table public.teacher_staff_links enable row level security;
@@ -194,7 +211,7 @@ create policy attendance_teacher_manage on public.attendance
     public.is_teacher_for_class(class_id)
     and exists (
       select 1 from public.students s
-      where s.id = student_id and s.class_id = class_id
+      where s.id = attendance.student_id and s.class_id = attendance.class_id
     )
   );
 
@@ -214,8 +231,12 @@ create policy results_teacher_manage on public.student_results
   using (public.is_teacher_for_class(class_id))
   with check (
     public.is_teacher_for_class(class_id)
-    and exists (select 1 from public.students s where s.id = student_id and s.class_id = class_id)
+    and exists (select 1 from public.students s where s.id = student_results.student_id and s.class_id = student_results.class_id)
   );
+
+drop policy if exists results_admin_manage on public.student_results;
+create policy results_admin_manage on public.student_results
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists results_family_read on public.student_results;
 create policy results_family_read on public.student_results
@@ -226,6 +247,10 @@ create policy results_family_read on public.student_results
       or public.is_student_account_for(student_id)
     )
   );
+
+drop policy if exists invoices_admin_manage on public.fee_invoices;
+create policy invoices_admin_manage on public.fee_invoices
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists invoices_family_read on public.fee_invoices;
 create policy invoices_family_read on public.fee_invoices
@@ -312,6 +337,7 @@ grant execute on function public.is_parent_of_student(uuid) to authenticated;
 grant execute on function public.is_student_account_for(uuid) to authenticated;
 grant execute on function public.is_teacher_for_class(uuid) to authenticated;
 grant execute on function public.my_linked_students() to authenticated;
+grant execute on function public.teacher_class_roster(uuid) to authenticated;
 
 notify pgrst, 'reload schema';
 commit;

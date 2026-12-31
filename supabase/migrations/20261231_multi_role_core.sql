@@ -151,7 +151,7 @@ as $body$
   from public.student_profile_links l
   join public.students s on s.id = l.student_id
   where l.profile_id = auth.uid();
-$;
+$body$;
 
 -- Teachers receive only the minimum roster fields needed for attendance and
 -- classroom work; registration contacts and medical fields remain private.
@@ -159,13 +159,13 @@ create or replace function public.teacher_class_roster(p_class_id uuid)
 returns table (id uuid, admission_no text, full_name text, gender text, status text)
 language sql stable security definer
 set search_path = public
-as $
+as $body$
   select s.id, s.admission_no, s.full_name, s.gender, s.status
   from public.students s
   where s.class_id = p_class_id
     and (public.is_admin() or public.is_teacher_for_class(p_class_id))
   order by s.full_name;
-$;
+$body$;
 
 revoke all on function public.my_linked_students() from public, anon;
 revoke all on function public.teacher_class_roster(uuid) from public, anon;

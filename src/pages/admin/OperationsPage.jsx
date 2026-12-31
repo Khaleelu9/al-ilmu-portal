@@ -159,7 +159,9 @@ export default function OperationsPage() {
       });
       if (e2) throw e2;
       setNotice('Fee invoice created. Online payment is not connected; payments are verified at the school office.');
-      setInvoice((f) => ({ ...f, amount_due: '' }));
+      setInvoice((f) => ({ ...f, amount_due: '', school_fee_schedule_id: '' }));
+      setOfficialFeeItems([]);
+      setInvoiceSelectedItemCodes([]);
       await load();
     } catch (e) { setError(errorMessage(e, 'Could not create the invoice.')); }
     finally { setSaving(false); }
@@ -173,6 +175,7 @@ export default function OperationsPage() {
       const { error: e2 } = await db().from('fee_payments').insert({
         student_id: payment.student_id, amount, method: payment.method, reference: payment.reference.trim() || null,
         paid_on: payment.paid_on || today(), invoice_id: payment.invoice_id || null, verified: payment.verified,
+        verified_by: payment.verified ? (await db().auth.getUser()).data?.user?.id : null,
       });
       if (e2) throw e2;
       if (payment.invoice_id && payment.verified) {

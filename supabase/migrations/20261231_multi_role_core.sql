@@ -94,6 +94,7 @@ as $body$
   select exists (
     select 1 from public.parent_student_links l
     where l.parent_profile_id = auth.uid()
+      and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
       and l.student_id = p_student_id
   );
 $body$;
@@ -106,6 +107,7 @@ as $body$
   select exists (
     select 1 from public.student_profile_links l
     where l.profile_id = auth.uid()
+      and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'student')
       and l.student_id = p_student_id
   );
 $body$;
@@ -120,6 +122,7 @@ as $body$
     from public.teacher_staff_links tl
     join public.staff_class_assignments a on a.staff_id = tl.staff_id
     where tl.profile_id = auth.uid()
+      and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'teacher')
       and a.class_id = p_class_id
   );
 $body$;
@@ -145,12 +148,14 @@ as $body$
   from public.parent_student_links l
   join public.students s on s.id = l.student_id
   where l.parent_profile_id = auth.uid()
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent')
   union all
   select s.id, s.admission_no, s.full_name, s.gender, s.status,
          s.section_id, s.class_id, 'Student'
   from public.student_profile_links l
   join public.students s on s.id = l.student_id
-  where l.profile_id = auth.uid();
+  where l.profile_id = auth.uid()
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'student');
 $body$;
 
 -- Teachers receive only the minimum roster fields needed for attendance and
@@ -184,7 +189,7 @@ as $body$
   select exists (
     select 1 from public.parent_student_links l
     join public.students s on s.id = l.student_id
-    where l.parent_profile_id = auth.uid() and s.class_id = p_class_id
+    where l.parent_profile_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent') and s.class_id = p_class_id
   );
 $body$;
 
@@ -194,7 +199,7 @@ as $body$
   select exists (
     select 1 from public.student_profile_links l
     join public.students s on s.id = l.student_id
-    where l.profile_id = auth.uid() and s.class_id = p_class_id
+    where l.profile_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'student') and s.class_id = p_class_id
   );
 $body$;
 
@@ -205,7 +210,7 @@ as $body$
     select 1 from public.teacher_staff_links tl
     join public.staff_class_assignments a on a.staff_id = tl.staff_id
     join public.classes c on c.id = a.class_id
-    where tl.profile_id = auth.uid() and c.section_id = p_section_id
+    where tl.profile_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'teacher') and c.section_id = p_section_id
   );
 $body$;
 
@@ -215,7 +220,7 @@ as $body$
   select exists (
     select 1 from public.parent_student_links l
     join public.students s on s.id = l.student_id
-    where l.parent_profile_id = auth.uid() and s.section_id = p_section_id
+    where l.parent_profile_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'parent') and s.section_id = p_section_id
   );
 $body$;
 
@@ -225,7 +230,7 @@ as $body$
   select exists (
     select 1 from public.student_profile_links l
     join public.students s on s.id = l.student_id
-    where l.profile_id = auth.uid() and s.section_id = p_section_id
+    where l.profile_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'student') and s.section_id = p_section_id
   );
 $body$;
 
@@ -243,6 +248,7 @@ as $body$
   join public.classes c on c.id = a.class_id
   join public.sections s on s.id = c.section_id
   where tl.profile_id = auth.uid()
+    and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'teacher')
   order by s.sort_order, c.sort_order;
 $body$;
 revoke all on function public.my_teacher_classes() from public, anon;

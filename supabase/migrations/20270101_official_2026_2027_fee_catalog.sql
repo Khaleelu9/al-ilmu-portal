@@ -138,6 +138,31 @@ where s.name = '2026/2027'
     where p.session_id = s.id and p.account_number = '5601784051'
   );
 
+-- The school fee track is distinct from the educational section/class.
+-- Management assigns it during admission review or when verifying legacy records.
+alter table public.students add column if not exists fee_track_code text;
+alter table public.admission_applications add column if not exists fee_track_code text;
+
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'students_fee_track_code_check'
+      and conrelid = 'public.students'::regclass
+  ) then
+    alter table public.students add constraint students_fee_track_code_check
+      check (fee_track_code is null or fee_track_code in ('integrated','conventional','islamiyyah','tahfeez_ummahat'));
+  end if;
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'admission_applications_fee_track_code_check'
+      and conrelid = 'public.admission_applications'::regclass
+  ) then
+    alter table public.admission_applications add constraint admission_applications_fee_track_code_check
+      check (fee_track_code is null or fee_track_code in ('integrated','conventional','islamiyyah','tahfeez_ummahat'));
+  end if;
+end $;
+
 -- Official printed totals. Disputed entries retain the printed amount and
 -- separately record the component-calculated amount; they are not billable
 -- until an administrator confirms them.

@@ -34,7 +34,7 @@ export default function RolePortalPage() {
   const currentStudent = students.find((s) => s.id === selectedStudent);
   const totalInvoiced = familyData.invoices.reduce((sum, x) => sum + Number(x.amount_due || 0), 0);
   const totalPaid = familyData.payments.reduce((sum, x) => sum + Number(x.amount || 0), 0);
-  const balance = Math.max(0, totalInvoiced - totalPaid);
+  const balance = totalInvoiced - totalPaid;
 
   async function loadAnnouncements() {
     const { data, error: e } = await db().from('announcements')

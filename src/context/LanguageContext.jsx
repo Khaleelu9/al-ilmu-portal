@@ -30,7 +30,8 @@ export function LanguageProvider({ children }) {
 
   // Public routes and /login follow the chosen language; the admin portal
   // keeps LTR chrome so its form layout and icon positions stay intact.
-  const isPublic = path === '/' || path === '/login' || path === '/reset-password';
+  const isPublic = path === '/' || path === '/login' || path === '/reset-password'
+    || path === '/apply' || path === '/activate';
   const dir = isPublic && lang === 'ar' ? 'rtl' : 'ltr';
   const htmlLang = isPublic ? lang : 'en';
 

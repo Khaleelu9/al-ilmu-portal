@@ -64,15 +64,53 @@ Deno.serve(async (req) => {
     const { data, error } = await adminClient.from('staff').select('id, designation').eq('id', staffId).maybeSingle();
     if (error || !data || data.designation !== 'Teaching') return json({ error: 'The selected staff record is not a teaching staff member.' }, 400);
   }
-  if (role === 'parent') {
-    if (!studentIds.length || studentIds.length > 10) return json({ error: 'Select between 1 and 10 children for this parent account.' }, 400);
-    const { data, error } = await adminClient.from('students').select('id').in('id', studentIds);
-    if (error || data?.length !== studentIds.length) return json({ error: 'One or more selected student records could not be verified.' }, 400);
+  const targetStudentIds = role === 'parent' ? studentIds : role === 'student' ? [studentId] : [];
+  if (role === 'parent' && (!studentIds.length || studentIds.length > 10)) {
+    return json({ error: 'Select between 1 and 10 children for this parent account.' }, 400);
   }
-  if (role === 'student') {
-    if (!studentId) return json({ error: 'Select the student record for this account.' }, 400);
-    const { data, error } = await adminClient.from('students').select('id').eq('id', studentId).maybeSingle();
-    if (error || !data) return json({ error: 'The selected student record could not be verified.' }, 400);
+  if (role === 'student' && !studentId) {
+    return json({ error: 'Select the student record for this account.' }, 400);
+  }
+  if (targetStudentIds.length) {
+    // Portal access is never granted before management approval + verified fees.
+    const { data: students, error } = await adminClient
+      .from('students').select('id, full_name, class_id, portal_access_active').in('id', targetStudentIds);
+    if (error || students?.length !== targetStudentIds.length) {
+      return json({ error: 'One or more selected student records could not be verified.' }, 400);
+    }
+    if (students.some((s) => !s.portal_access_active)) {
+      return json(
+        { error: 'Portal access requires management approval and verified school-fee payment for every linked child.' },
+        409,
+      );
+    }
+
+    const { data: invoices } = await adminClient
+      .from('fee_invoices').select('id, student_id, status').in('student_id', targetStudentIds)
+      .neq('status', 'cancelled');
+    const unpaid = (invoices ?? []).filter((inv) => inv.status !== 'paid');
+    if (unpaid.length) {
+      const { data: verifiedPayments } = await adminClient
+        .from('fee_payments').select('invoice_id').in('invoice_id', unpaid.map((i) => i.id)).eq('verified', true);
+      const covered = new Set((verifiedPayments ?? []).map((p) => p.invoice_id));
+      if (unpaid.some((i) => !covered.has(i.id))) {
+        return json({ error: 'All school-fee invoices must be verified as paid before portal access is enabled.' }, 409);
+      }
+    }
+
+    if (role === 'student') {
+      const { data: classRow } = await adminClient
+        .from('classes').select('name').eq('id', students[0].class_id).maybeSingle();
+      if (!['JSS 1', 'JSS 2', 'JSS 3'].includes(classRow?.name ?? '')) {
+        return json(
+          { error: 'Separate student accounts are prepared only for JSS 1–3. Nursery and Primary 1–5 are parent-only.' },
+          409,
+        );
+      }
+      const { data: existingLink } = await adminClient
+        .from('student_profile_links').select('profile_id').eq('student_id', studentId).maybeSingle();
+      if (existingLink) return json({ error: 'This student already has a linked student account.' }, 409);
+    }
   }
 
   const redirectTo = Deno.env.get('INVITE_REDIRECT_URL') ?? 'https://khaleelu9.github.io/al-ilmu-portal/';
@@ -109,7 +147,18 @@ Deno.serve(async (req) => {
       if (error) throw error;
     }
 
-    return json({ success: true, message: 'Invitation sent. The account is linked to the selected school record.' });
+    await adminClient.from('notifications').insert({
+      recipient_profile_id: newUserId,
+      title: 'School account ready',
+      body: 'Your account has been linked to the official school record. Use the portal to view your allowed information.',
+      category: 'account',
+    });
+
+    return json({
+      success: true,
+      message: 'Invitation sent. The account is linked to the selected school record.',
+      online_payment_connected: false,
+    });
   } catch (error) {
     await adminClient.auth.admin.deleteUser(newUserId);
     return json({ error: error instanceof Error ? error.message : 'Account setup failed; the invitation was rolled back.' }, 500);

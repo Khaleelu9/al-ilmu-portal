@@ -38,6 +38,7 @@ begin
 end;
 $$;
 
+drop trigger if exists students_assign_admission_no on public.students;
 drop trigger if exists students_assign_student_code on public.students;
 create trigger students_assign_student_code
   before insert on public.students
@@ -61,6 +62,7 @@ end;
 $$;
 
 -- Advertise only Nursery, Primary 1–5, JSS 1–3 (reversible deactivation).
+alter table public.sections add column if not exists is_active boolean not null default true;
 update public.classes set is_active = false
  where name in ('Primary 6', 'SS 1', 'SS 2', 'SS 3');
 
@@ -238,6 +240,8 @@ $$;
 
 revoke all on function public.notify_linked_families(uuid, text, text, text)
   from public, anon, authenticated;
+revoke all on function public.log_sensitive_activity()
+  from public, anon, authenticated;
 
 create or replace function public.notify_new_invoice()
 returns trigger language plpgsql security definer set search_path = public as $$
@@ -282,7 +286,7 @@ create trigger student_results_notify after update on public.student_results
 create or replace function public.notify_published_announcement()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if new.published and (old.published is distinct from true) then
+  if new.published and (tg_op = 'INSERT' or old.published is distinct from true) then
     insert into public.notifications (audience_role, title, body, category)
     values (new.audience_role, new.title, new.body, 'announcement');
   end if;
@@ -354,6 +358,15 @@ alter table public.timetable_entries     enable row level security;
 
 -- Public applicants may INSERT only the form columns; they cannot read any
 -- application or set review/approval/payment fields.
+grant usage on schema public to anon;
+grant usage, select on sequence public.admission_application_seq to anon;
+grant select on public.sections, public.classes to anon;
+drop policy if exists structure_public_read on public.sections;
+create policy structure_public_read on public.sections
+  for select to anon using (is_active);
+drop policy if exists classes_public_read on public.classes;
+create policy classes_public_read on public.classes
+  for select to anon using (is_active);
 revoke all on public.admission_applications from anon;
 grant insert (
   child_full_name, child_arabic_name, gender, date_of_birth, previous_school,
@@ -419,8 +432,8 @@ create policy notifications_own_read on public.notifications
 drop policy if exists notifications_own_read_flag on public.notifications;
 create policy notifications_own_read_flag on public.notifications
   for update to authenticated
-  using (recipient_profile_id = auth.uid() or recipient_profile_id is null)
-  with check (recipient_profile_id = auth.uid() or recipient_profile_id is null);
+  using (recipient_profile_id = auth.uid())
+  with check (recipient_profile_id = auth.uid());
 grant update (read_at) on public.notifications to authenticated;
 drop policy if exists notifications_admin_manage on public.notifications;
 create policy notifications_admin_manage on public.notifications

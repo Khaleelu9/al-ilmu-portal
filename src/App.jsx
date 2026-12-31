@@ -6,6 +6,8 @@ import DashboardLayout from './layouts/DashboardLayout.jsx';
 import SetupGate from './components/common/SetupGate.jsx';
 
 import LandingPage from './pages/LandingPage.jsx';
+import ApplyPage from './pages/ApplyPage.jsx';
+import ActivatePage from './pages/ActivatePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
@@ -82,6 +84,8 @@ export default function App() {
       {/* Public site */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/apply" element={<ApplyPage />} />
+        <Route path="/activate" element={<ActivatePage />} />
       </Route>
 
       <Route path="/login" element={<LoginPage />} />

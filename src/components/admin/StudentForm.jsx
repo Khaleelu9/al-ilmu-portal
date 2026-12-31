@@ -18,7 +18,7 @@ export const EMPTY_STUDENT = {
   class_id: '',
   fee_track_code: '',
   fee_level_code: '',
-  fee_student_type: 'returning',
+  fee_student_type: '',
   islamiyya_category: '',
   admission_date: new Date().toISOString().slice(0, 10),
   previous_school: '',
@@ -65,7 +65,7 @@ export default function StudentForm({
   const [form, setForm] = useState(() => ({
     ...EMPTY_STUDENT,
     ...(initial || {}),
-    fee_student_type: initial?.fee_student_type || 'returning',
+    fee_student_type: initial?.fee_student_type || '',
     // the two UI-only fields are never sent to the database
     islamiyya_category: '',
   }));
@@ -411,7 +411,7 @@ export default function StudentForm({
           </select>
         </Field>
         <Field label="Intake category *">
-          <select value={form.fee_student_type || 'returning'} onChange={set('fee_student_type')} required className={inputCls}>
+          <select value={form.fee_student_type || ''} onChange={set('fee_student_type')} required className={inputCls}>
             <option value="new_intake">New intake</option>
             <option value="returning">Returning student</option>
           </select>

@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -25,6 +26,7 @@ import { schoolInfo } from '../../data/mockData.js';
  */
 const NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/dashboard/admissions', label: 'Admissions', icon: Inbox },
   { to: '/dashboard/students', label: 'Students', icon: Users },
   { to: '/dashboard/staff', label: 'Staff', icon: UsersRound },
   { to: '/dashboard/classes', label: 'Classes & Sections', icon: BookOpen },

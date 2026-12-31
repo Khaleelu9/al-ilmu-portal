@@ -15,6 +15,7 @@ import ProfilePage from './pages/ProfilePage.jsx';
 import RolePortalPage from './pages/RolePortalPage.jsx';
 
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import AdmissionsPage from './pages/admin/AdmissionsPage.jsx';
 import StudentsPage from './pages/admin/StudentsPage.jsx';
 import StudentProfilePage from './pages/admin/StudentProfilePage.jsx';
 import StaffPage from './pages/admin/StaffPage.jsx';
@@ -106,6 +107,7 @@ export default function App() {
         }
       >
         <Route index element={<AdminDashboard />} />
+        <Route path="admissions" element={<AdmissionsPage />} />
         <Route path="students" element={<StudentsPage />} />
         <Route path="students/new" element={<StudentsPage mode="register" />} />
         <Route path="students/:id" element={<StudentProfilePage />} />

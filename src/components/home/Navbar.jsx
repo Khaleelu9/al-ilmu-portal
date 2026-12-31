@@ -139,7 +139,7 @@ export default function Navbar() {
                 <span className="sm:hidden">{isRtl ? t('identity.nameArabic') : IDENTITY.nameShort}</span>
                 <span className="hidden sm:inline">{isRtl ? t('identity.nameArabic') : t('identity.name')}</span>
               </span>
-              <span className="ed-ui hidden truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[#485561] sm:block">
+              <span className={`ed-ui hidden truncate font-semibold uppercase text-[#485561] sm:block ${isRtl ? 'text-[9px] tracking-[0.05em]' : 'text-[10px] tracking-[0.14em]'}`}>
                 {isRtl ? t('identity.name') : t('identity.nameArabic')}
               </span>
             </span>

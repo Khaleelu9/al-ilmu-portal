@@ -22,7 +22,7 @@ create extension if not exists pgcrypto;
 alter table public.students add column if not exists student_code text unique;
 alter table public.students add column if not exists portal_access_active boolean not null default false;
 
-create sequence if not exists public.student_code_seq start with 100001 increment by 1;
+create sequence if not exists public.student_code_seq start with 1 increment by 1;
 
 create or replace function public.assign_student_code()
 returns trigger
@@ -100,6 +100,8 @@ create table if not exists public.admission_applications (
 );
 
 create index if not exists admission_applications_status_idx on public.admission_applications (status, created_at desc);
+create unique index if not exists admission_applications_student_unique
+  on public.admission_applications (student_id) where student_id is not null;
 
 drop trigger if exists admission_applications_touch on public.admission_applications;
 create trigger admission_applications_touch

@@ -26,3 +26,7 @@ jobs:
         run: npm ci
       - name: Build production bundle
         run: npm run build
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+      - name: Type-check Supabase Edge Functions
+        run: deno check supabase/functions/provision-school-account/index.ts

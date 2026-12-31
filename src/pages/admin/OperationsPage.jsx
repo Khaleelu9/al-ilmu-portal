@@ -304,12 +304,12 @@ export default function OperationsPage() {
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex items-center gap-2"><FilePlus2 className="text-emerald-700"/><h2 className="text-lg font-extrabold">Issue fee invoice</h2></div>
             <form onSubmit={createInvoice} className="mt-4 space-y-3">
-              <Field label="Student"><StudentSelect students={students} value={invoice.student_id} onChange={(v)=>setInvoice(f=>({...f,student_id:v,school_fee_schedule_id:'',amount_due:'',title:'School Fees'}))}/></Field>
+              <Field label="Student"><StudentSelect students={students} value={invoice.student_id} onChange={(v)=>{setInvoice(f=>({...f,student_id:v,school_fee_schedule_id:'',amount_due:'',title:'School Fees'}));setOfficialFeeItems([]);setInvoiceSelectedItemCodes([]);}}/></Field>
               {invoiceStudent?.fee_student_type === 'returning' && <Field label="Term"><select value={invoice.term_code} onChange={(e)=>{setInvoice(f=>({...f,term_code:e.target.value,school_fee_schedule_id:'',amount_due:''}));setOfficialFeeItems([]);setInvoiceSelectedItemCodes([]);}} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="first">First term</option><option value="second">Second term</option><option value="third">Third term</option></select></Field>}
               <Field label="Official 2026/2027 fee schedule">
                 <select value={invoice.school_fee_schedule_id} onChange={(e)=>selectOfficialSchedule(e.target.value)} disabled={!invoiceStudent?.fee_track_code || !invoiceStudent?.fee_level_code || !invoiceStudent?.fee_student_type} className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm">
                   <option value="">Choose approved official schedule (or custom invoice)</option>
-                  {availableOfficialSchedules.map((f)=><option key={f.id} value={f.id}>{f.term_code} · {money(f.printed_total_with_feeding != null ? (invoice.feeding ? f.printed_total_with_feeding : f.printed_total_without_feeding) : f.printed_total)}{f.printed_total_with_feeding != null ? (invoice.feeding ? ' with feeding' : ' without feeding') : ''}</option>)}
+                  {availableOfficialSchedules.map((f)=><option key={f.id} value={f.id}>{f.term_code} · source total {money(f.printed_total)}</option>)}
                 </select>
                 {!invoiceStudent?.fee_track_code || !invoiceStudent?.fee_level_code || !invoiceStudent?.fee_student_type ? <p className="mt-1 text-xs text-amber-700">Assign this student's fee programme, fee level and intake category in the student record first.</p> : !availableOfficialSchedules.length ? <p className="mt-1 text-xs text-amber-700">No confirmed schedule matches this student's billing profile and selected term. Check the fee catalogue or use a custom invoice.</p> : null}
               </Field>

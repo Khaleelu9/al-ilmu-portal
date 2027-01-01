@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useLang } from '../../context/LanguageContext.jsx';
 import { IDENTITY, anchorTo } from '../../lib/siteIdentity.js';
 import { handleLogoError, LOGO_PRIMARY } from '../../lib/logo.js';
@@ -50,6 +51,21 @@ export default function Hero() {
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link
+                to="/apply"
+                className="ed-ui inline-flex items-center gap-2.5 bg-[#0B6E99] px-6 py-3.5 text-[14px] font-bold text-[#FFFFFF] transition-colors hover:bg-[#095B7E]"
+              >
+                {t('nav.apply')}
+              </Link>
+              <Link
+                to="/login"
+                className="ed-ui inline-flex items-center gap-2.5 border border-[#F7F5F0]/55 px-6 py-3.5 text-[14px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#F7F5F0] hover:text-[#162B32]"
+              >
+                {t('nav.portal')}
+              </Link>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-3">
               <a
                 href="#western"
                 onClick={anchorTo('western')}

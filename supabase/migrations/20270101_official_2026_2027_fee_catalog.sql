@@ -33,6 +33,7 @@ create table if not exists public.school_fee_schedules (
 );
 
 alter table public.fee_invoices add column if not exists school_fee_schedule_id uuid references public.school_fee_schedules(id);
+alter table public.fee_payments alter column verified set default false;
 alter table public.school_fee_schedules add column if not exists confirmed_by uuid references public.profiles(id);
 alter table public.school_fee_schedules add column if not exists confirmed_at timestamptz;
 
@@ -67,6 +68,7 @@ alter table public.school_payment_instructions add column if not exists confirme
 alter table public.school_payment_instructions add column if not exists confirmed_by uuid references public.profiles(id);
 alter table public.school_payment_instructions add column if not exists confirmed_at timestamptz;
 
+create index if not exists fee_invoices_school_fee_schedule_idx on public.fee_invoices(school_fee_schedule_id);
 create index if not exists school_fee_schedules_lookup_idx
   on public.school_fee_schedules(session_id, track_code, student_type, level_code, term_code);
 create index if not exists school_fee_schedule_items_schedule_idx
@@ -351,7 +353,8 @@ with rows(track_code, level_code, item_code, item_label, amount, is_optional, so
   ('tahfeez_ummahat','ummahat','materials','Learning materials',5000,false,6)
 )
 insert into public.school_fee_schedule_items (schedule_id, item_code, item_label, amount, is_optional, is_selected_by_default, sort_order)
-select f.id, r.item_code, r.item_label, r.amount, r.is_optional, not r.is_optional, r.sort_order
+select f.id, r.item_code, r.item_label, r.amount, r.is_optional,
+       case when r.item_code = 'feeding' then false else true end, r.sort_order
 from rows r
 join public.school_fee_schedules f
   on f.track_code = r.track_code and f.level_code = r.level_code

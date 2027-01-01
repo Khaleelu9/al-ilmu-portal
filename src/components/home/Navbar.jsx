@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, LogIn, Menu, X } from 'lucide-react';
 
 import Logo from '../common/Logo.jsx';
+import ThemeToggle from '../common/ThemeToggle.jsx';
 import { LANGUAGES } from '../../i18n/dictionaries.js';
 import { useLang } from '../../context/LanguageContext.jsx';
 import { IDENTITY, anchorTo } from '../../lib/siteIdentity.js';
@@ -212,9 +213,10 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle compact variant="onDark" className="!border-[#162B32]/20 !bg-[#F7F5F0] !text-[#162B32] hover:!bg-[#E8F3F8]" />
             <Link
               to="/apply"
-              className="ed-ui hidden items-center gap-2 bg-[#0B6E99] px-4 py-2 text-[12px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#162B32] xl:inline-flex"
+              className="ed-ui hidden items-center gap-2 bg-[#0B6E99] px-4 py-2 text-[12px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#162B32] md:inline-flex"
             >
               {t('nav.apply')}
             </Link>

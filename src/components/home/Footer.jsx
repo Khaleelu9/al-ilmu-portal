@@ -116,9 +116,9 @@ export default function Footer() {
             <p className="ed-body mt-3 text-[12.5px] text-[#CAD6D3]" dir="ltr">
               {PUBLIC_CONTACT.email}
             </p>
-            <p className="ed-body text-[12.5px] text-[#CAD6D3]" dir="ltr">
-              {PUBLIC_CONTACT.phone}
-            </p>
+            <div className="mt-1 space-y-1" dir="ltr">
+              {PUBLIC_CONTACT.phoneNumbers.map((phone) => <a key={phone.label} href={phone.href} className="ed-body block text-[12.5px] text-[#CAD6D3] hover:text-[#F7F5F0]">{phone.label}</a>)}
+            </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {PUBLIC_SOCIALS.map((s) => (
                 <a

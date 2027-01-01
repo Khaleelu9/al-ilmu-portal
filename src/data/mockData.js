@@ -24,7 +24,7 @@ export const schoolInfo = {
   },
 
   address: {
-    street: 'No. 24 Ahmed Chanchangi Road',
+    street: 'No. 24 Ahmadu Chanchangi Road',
     area: 'Kinkinau',
     city: 'Kaduna, Nigeria',
     get full() {
@@ -32,11 +32,11 @@ export const schoolInfo = {
     },
   },
 
-  phone: '0803 877 3488',
-  phoneHref: 'tel:+2348038773488',
+  phone: '07066434282',
+  phoneHref: 'tel:+2347066434282',
 
-  levelsOffered: ['Nursery', 'Primary', 'Secondary (JSS 1 – SS 3)', 'Islamiyya', 'Tahfiz'],
-  seniorSecondaryOffered: true, // SS 1 – SS 3 sit inside SECTION C: SECONDARY.
+  levelsOffered: ['Nursery', 'Primary 1–5', 'Junior Secondary (JSS 1–3)', 'Islamiyya', 'Tahfiz'],
+  seniorSecondaryOffered: false,
 
   tagline: 'A disciplined Islamic foundation that pairs moral upbringing with solid Western education.',
 };
@@ -182,7 +182,7 @@ export const programs = [
 ];
 
 export const levelNote =
-  'All five sections run under one central administration: Nursery, Primary, Secondary (JSS 1 – SS 3), Islamiyya and Tahfiz.';
+  'The school offers Nursery, Primary 1–5, Junior Secondary (JSS 1–3), Islamiyya and Tahfiz under one central administration.';
 
 /* ---------------------------------------------------------------------------
  * 4. Feeding / meal policy (the plan is OPTIONAL)

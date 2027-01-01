@@ -16,6 +16,9 @@ export const EMPTY_STUDENT = {
   emergency_contact: '',
   section_id: '',
   class_id: '',
+  fee_track_code: '',
+  fee_level_code: '',
+  fee_student_type: '',
   islamiyya_category: '',
   admission_date: new Date().toISOString().slice(0, 10),
   previous_school: '',
@@ -62,6 +65,7 @@ export default function StudentForm({
   const [form, setForm] = useState(() => ({
     ...EMPTY_STUDENT,
     ...(initial || {}),
+    fee_student_type: initial?.fee_student_type || '',
     // the two UI-only fields are never sent to the database
     islamiyya_category: '',
   }));
@@ -119,6 +123,10 @@ export default function StudentForm({
       setLocalError('Choose an educational section and a class.');
       return;
     }
+    if (!form.fee_track_code || !form.fee_level_code || !form.fee_student_type) {
+      setLocalError('Choose the official fee programme, fee level and intake category assigned by the school.');
+      return;
+    }
     if (isIslamiyya && !formCategory) {
       setLocalError('اختر القسم الابتدائي أو القسم المتوسط أولاً — Choose an Islamiyya category first.');
       return;
@@ -137,6 +145,9 @@ export default function StudentForm({
       emergency_contact: form.emergency_contact.trim() || null,
       section_id: form.section_id,
       class_id: form.class_id,
+      fee_track_code: form.fee_track_code,
+      fee_level_code: form.fee_level_code,
+      fee_student_type: form.fee_student_type,
       admission_date: form.admission_date,
       previous_school: form.previous_school.trim() || null,
       medical_info: form.medical_info.trim() || null,
@@ -380,6 +391,31 @@ export default function StudentForm({
           </select>
         </Field>
 
+        <Field label="Official fee programme / track *" className="sm:col-span-3">
+          <select value={form.fee_track_code || ''} onChange={set('fee_track_code')} required className={inputCls}>
+            <option value="">Select management-approved fee track</option>
+            <option value="integrated">Integrated (Conventional + Islamiyyah + Tahfeez)</option>
+            <option value="conventional">Conventional Section Only</option>
+            <option value="islamiyyah">Islamiyyah Section Only</option>
+            <option value="tahfeez_ummahat">Tahfeez and Ummahat Section Only</option>
+          </select>
+          <p className="mt-1 text-xs font-semibold text-ink-2">This billing track is assigned by the school and is separate from the student's class.</p>
+        </Field>
+        <Field label="Fee level *">
+          <select value={form.fee_level_code || ''} onChange={set('fee_level_code')} required className={inputCls}>
+            <option value="">Select fee level</option>
+            <option value="nursery">Pre-Nursery / Nursery</option>
+            <option value="primary">Primary</option>
+            <option value="secondary">Secondary (JSS)</option>
+            <option value="ummahat">Ummahat</option>
+          </select>
+        </Field>
+        <Field label="Intake category *">
+          <select value={form.fee_student_type || ''} onChange={set('fee_student_type')} required className={inputCls}>
+            <option value="new_intake">New intake</option>
+            <option value="returning">Returning student</option>
+          </select>
+        </Field>
         <Field label="Admission date *">
           <input
             type="date"

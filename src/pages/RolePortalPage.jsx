@@ -29,6 +29,7 @@ export default function RolePortalPage() {
   const [students, setStudents] = useState([]);
   const [selectedStudent, setSelectedStudent] = useState('');
   const [familyData, setFamilyData] = useState({ attendance: [], results: [], invoices: [], payments: [] });
+  const [paymentInstruction, setPaymentInstruction] = useState(null);
   const [announcements, setAnnouncements] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [meals, setMeals] = useState({});
@@ -74,6 +75,14 @@ export default function RolePortalPage() {
       try {
         const rows = await getMealSubscriptions((data || []).map((s) => s.id));
         setMeals(Object.fromEntries(rows.map((r) => [r.student_id, Boolean(r.opted_in)])));
+        try {
+          const { data: bank, error: bankError } = await db().from('school_payment_instructions')
+            .select('bank_name, account_number, confirmed_account_name')
+            .eq('is_active', true).eq('is_verified', true).not('confirmed_account_name', 'is', null)
+            .order('created_at', { ascending: false }).limit(1).maybeSingle();
+          if (bankError) throw bankError;
+          setPaymentInstruction(bank || null);
+        } catch { setPaymentInstruction(null); }
       } catch { /* non-blocking */ }
     }
   }
@@ -150,7 +159,7 @@ export default function RolePortalPage() {
           db().from('attendance').select('day, status').eq('student_id', selectedStudent).order('day', { ascending: false }).limit(20),
           db().from('student_results').select('id, term, assessment_name, score, max_score, is_published, created_at, subjects(name)').eq('student_id', selectedStudent).eq('is_published', true).order('created_at', { ascending: false }),
           db().from('fee_invoices').select('id, title, amount_due, due_on, status').eq('student_id', selectedStudent).order('created_at', { ascending: false }),
-          db().from('fee_payments').select('id, amount, paid_on, method, reference, receipt_no, invoice_id, verified').eq('student_id', selectedStudent).order('paid_on', { ascending: false }),
+          db().from('fee_payments').select('id, amount, paid_on, method, reference, receipt_no, invoice_id, verified').eq('student_id', selectedStudent).eq('verified', true).order('paid_on', { ascending: false }),
         ]);
         for (const result of [a, r, i, p]) if (result.error) throw result.error;
         if (!active) return;
@@ -340,6 +349,14 @@ export default function RolePortalPage() {
               <Panel title="Verified payment history" icon={<Wallet/>}>
                 {familyData.payments.length ? familyData.payments.map((x)=><Row key={x.id} left={<>{dateLabel(x.paid_on)}<span className="block text-xs text-slate-500">{x.receipt_no ? `Receipt ${x.receipt_no}` : 'Receipt pending'} · {x.method || 'Payment'} {x.reference ? '· '+x.reference : ''}</span></>} right={money(x.amount)}/>) : <Empty>No payments have been recorded.</Empty>}
               </Panel>
+              {isParent && <Panel title="School bank transfer details" icon={<Wallet/>}>
+                {paymentInstruction ? <>
+                  <p className="text-sm font-semibold text-slate-700">{paymentInstruction.bank_name}</p>
+                  <Row left="Account number" right={paymentInstruction.account_number}/>
+                  <Row left="Account name" right={paymentInstruction.confirmed_account_name}/>
+                  <p className="mt-2 text-xs text-slate-500">After making a transfer, keep your bank receipt and contact the school office. A transfer is not treated as verified until the school records and confirms it.</p>
+                </> : <Empty>The school has not yet confirmed the bank account name printed differently in the 2026/2027 fee document. Please obtain verified payment instructions from the school office before transferring money.</Empty>}
+              </Panel>}
               {isParent && (
                 <Panel title="Feeding choice" icon={<Utensils/>}>
                   <p className="mb-3 text-sm text-slate-600">Two cooked meals are prepared daily. The plan is optional; food from home is always accepted. No menus or prices are published until confirmed by the school.</p>

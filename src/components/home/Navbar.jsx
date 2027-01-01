@@ -122,7 +122,7 @@ export default function Navbar() {
       <div className="bg-[#FFFFFF]">
         <nav
           aria-label={t('meta.primaryNav')}
-          className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[76px] lg:px-12"
+          className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-2 px-3 sm:gap-3 sm:px-8 lg:h-[76px] lg:px-12"
         >
           <a
             href="#home"
@@ -130,7 +130,7 @@ export default function Navbar() {
               anchorTo('home')(e);
               jump();
             }}
-            className="flex min-w-0 items-center gap-3"
+            className="flex min-w-0 items-center gap-2"
           >
             <span className="ed-crest-frame inline-flex shrink-0">
               <Logo size={44} />
@@ -212,19 +212,19 @@ export default function Navbar() {
             ))}
           </ul>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle compact variant="onDark" className="!border-[#162B32]/20 !bg-[#F7F5F0] !text-[#162B32] hover:!bg-[#E8F3F8]" />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <ThemeToggle compact className="h-8 w-8 shrink-0 rounded-lg" />
             <Link
               to="/apply"
-              className="ed-ui hidden items-center gap-2 bg-[#0B6E99] px-4 py-2 text-[12px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#162B32] md:inline-flex"
+              className="ed-ui inline-flex shrink-0 items-center justify-center bg-[#0B6E99] px-2 py-2 text-[10px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#162B32] sm:px-3 sm:text-[11px]"
             >
               {t('nav.apply')}
             </Link>
             <Link
               to="/login"
-              className="ed-ui hidden items-center gap-2 border border-[#162B32] px-4 py-2 text-[12px] font-bold text-[#162B32] transition-colors hover:bg-[#162B32] hover:text-[#F7F5F0] sm:inline-flex"
+              className="ed-ui inline-flex shrink-0 items-center justify-center gap-1 border border-[#162B32] px-2 py-2 text-[10px] font-bold text-[#162B32] transition-colors hover:bg-[#162B32] hover:text-[#F7F5F0] sm:gap-2 sm:px-3 sm:text-[11px]"
             >
-              <LogIn size={14} aria-hidden="true" />
+              <LogIn size={12} aria-hidden="true" />
               {t('nav.portal')}
             </Link>
 
@@ -233,7 +233,7 @@ export default function Navbar() {
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? t('meta.closeMenu') : t('meta.openMenu')}
               aria-expanded={menuOpen}
-              className="ed-ui inline-flex h-10 w-10 items-center justify-center border border-[#DED9CE] text-[#17212B] transition-colors hover:border-[#0B6E99] hover:text-[#0B6E99] lg:hidden"
+              className="ed-ui inline-flex h-9 w-9 shrink-0 items-center justify-center border border-[#DED9CE] text-[#17212B] transition-colors hover:border-[#0B6E99] hover:text-[#0B6E99] lg:hidden"
             >
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>

@@ -267,3 +267,54 @@
     transform: none !important;
   }
 }
+
+
+/* Dark-mode coverage for the public pages.
+   Many editorial sections use literal Tailwind colours rather than tokens;
+   remap those light surfaces and inks when the root theme is dark. */
+@layer components {
+  .dark .public-site {
+    background-color: var(--ed-parchment);
+    color: var(--ed-ink);
+  }
+
+  .dark .public-site [class*="bg-white"],
+  .dark .public-site [class*="bg-[#FFFFFF]"],
+  .dark .public-site [class*="bg-[#F7F5F0]"],
+  .dark .public-site [class*="bg-[#F8F7F3]"],
+  .dark .public-site [class*="bg-[#FAF9F6]"] {
+    background-color: var(--ed-paper) !important;
+  }
+
+  .dark .public-site [class*="bg-[#E8F3F8]"],
+  .dark .public-site [class*="bg-[#E7F2EC]"],
+  .dark .public-site [class*="bg-[#FBEDE7]"] {
+    background-color: var(--ed-sky-wash) !important;
+  }
+
+  .dark .public-site [class*="text-[#17212B]"],
+  .dark .public-site [class*="text-[#162B32]"],
+  .dark .public-site [class*="text-[#1F2937]"] {
+    color: var(--ed-ink) !important;
+  }
+
+  .dark .public-site [class*="text-[#485561]"],
+  .dark .public-site [class*="text-[#52616D]"] {
+    color: var(--ed-ink-muted) !important;
+  }
+
+  .dark .public-site [class*="border-[#DED9CE]"],
+  .dark .public-site [class*="border-[#E5E0D7]"] {
+    border-color: var(--ed-rule) !important;
+  }
+
+  .dark .public-site .ed-surface-deep,
+  .dark .public-site .ed-surface-tahfiz {
+    color: #F7F5F0;
+  }
+
+  .dark .public-site .ed-surface-deep [class*="text-[#17212B]"],
+  .dark .public-site .ed-surface-tahfiz [class*="text-[#17212B]"] {
+    color: #F7F5F0 !important;
+  }
+}

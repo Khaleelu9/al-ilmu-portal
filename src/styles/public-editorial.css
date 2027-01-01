@@ -5,6 +5,24 @@
    See docs/design/VISUAL_DESIGN_MANIFESTO.md.
    ============================================================ */
 
+/* The public site now follows the same persisted theme choice as the portal. */
+.dark {
+  color-scheme: dark;
+  --ed-parchment: #111827;
+  --ed-paper: #1F2937;
+  --ed-ink: #F3F4F6;
+  --ed-ink-muted: #CBD5E1;
+  --ed-rule: #374151;
+  --ed-deep: #0B1724;
+  --ed-tahfiz: #0B2925;
+  --ed-sky: #7DD3FC;
+  --ed-sky-wash: #172B3A;
+  --ed-green: #86EFAC;
+  --ed-green-wash: #173126;
+  --ed-terracotta-wash: #38251F;
+  --ed-brass: #D6B779;
+}
+
 :root {
   --ed-parchment: #F7F5F0;
   --ed-paper: #FFFFFF;
@@ -26,6 +44,31 @@
   --ed-font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ed-font-ar-display: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
   --ed-font-ar-body: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+}
+
+/* Public navigation surfaces and links must change with the selected theme. */
+@layer components {
+  .dark .public-site header > div:first-child {
+    background-color: var(--ed-paper);
+    border-color: var(--ed-rule);
+  }
+  .dark .public-site header > div:nth-child(2) {
+    background-color: var(--ed-paper);
+  }
+  .dark .public-site header nav > ul a,
+  .dark .public-site header nav > ul button,
+  .dark .public-site header nav[aria-label] a,
+  .dark .public-site header nav[aria-label] button {
+    color: var(--ed-ink);
+  }
+  .dark .public-site header nav > ul a:hover,
+  .dark .public-site header nav > ul button:hover {
+    color: var(--ed-sky);
+  }
+  .dark .public-site header nav > div > button {
+    border-color: var(--ed-rule);
+    color: var(--ed-ink);
+  }
 }
 
 @layer components {

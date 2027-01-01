@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://khaleelu9.github.io/al-ilmu-portal/sitemap.xml

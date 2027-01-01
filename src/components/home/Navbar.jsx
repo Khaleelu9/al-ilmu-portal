@@ -228,7 +228,7 @@ export default function Navbar() {
 
       {/* Mobile drawer — full editorial sheet */}
       {menuOpen && (
-        <div className="border-t border-[#DED9CE] bg-[#FFFFFF] lg:hidden">
+        <div className="max-h-[calc(100vh-108px)] max-h-[calc(100dvh-108px)] overflow-y-auto overscroll-contain border-t border-[#DED9CE] bg-[#FFFFFF] lg:hidden">
           <nav aria-label={t('meta.primaryNav')} className="mx-auto max-w-[1200px] px-5 py-5 sm:px-8">
             <p className="ed-folio-index mb-2">{t('nav.exploreProgrammes')}</p>
             <ul className="border-b border-[#DED9CE] pb-3">

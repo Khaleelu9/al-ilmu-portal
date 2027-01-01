@@ -226,12 +226,12 @@ export default function Navbar() {
         </nav>
       </div>
 
-      {/* Mobile drawer — full editorial sheet */}
+      {/* Compact mobile side drawer */}
       {menuOpen && (
-        <div className="max-h-[calc(100vh-108px)] max-h-[calc(100dvh-108px)] overflow-y-auto overscroll-contain border-t border-[#DED9CE] bg-[#FFFFFF] lg:hidden">
-          <nav aria-label={t('meta.primaryNav')} className="mx-auto max-w-[1200px] px-5 py-5 sm:px-8">
-            <p className="ed-folio-index mb-2">{t('nav.exploreProgrammes')}</p>
-            <ul className="border-b border-[#DED9CE] pb-3">
+        <div className="absolute end-0 top-full z-50 w-[min(88vw,360px)] max-h-[calc(100vh-108px)] max-h-[calc(100dvh-108px)] overflow-y-auto overscroll-contain border border-t-0 border-[#DED9CE] bg-[#FFFFFF] shadow-[0_18px_40px_-18px_rgba(23,33,43,0.35)] lg:hidden">
+          <nav aria-label={t('meta.primaryNav')} className="px-4 py-3">
+            <p className="ed-folio-index mb-1 text-[10px]">{t('nav.exploreProgrammes')}</p>
+            <ul className="border-b border-[#DED9CE] pb-2">
               {PROGRAMME_LINKS.map((item) => (
                 <li key={item.target}>
                   <a
@@ -240,7 +240,7 @@ export default function Navbar() {
                       anchorTo(item.target)(e);
                       jump();
                     }}
-                    className="ed-ui flex items-center justify-between py-2.5 text-[15px] font-semibold text-[#0B6E99]"
+                    className="ed-ui flex items-center justify-between gap-3 py-2 text-[13px] font-semibold text-[#0B6E99]"
                   >
                     <span>{t(item.key)}</span>
                     <span className="ed-numeral text-[12px]">{item.num}</span>
@@ -248,7 +248,7 @@ export default function Navbar() {
                 </li>
               ))}
             </ul>
-            <ul className="pt-2">
+            <ul className="pt-1">
               {MAIN_LINKS.map((link) => (
                 <li key={link.target}>
                   <a
@@ -257,7 +257,7 @@ export default function Navbar() {
                       anchorTo(link.target)(e);
                       jump();
                     }}
-                    className="ed-ui flex items-center justify-between py-3 text-[15px] font-semibold text-[#17212B]"
+                    className="ed-ui flex items-center justify-between gap-3 py-2 text-[13px] font-semibold text-[#17212B]"
                   >
                     <span>{t(link.key)}</span>
                     <span className="ed-numeral text-[12px] text-[#485561]">{link.num}</span>
@@ -265,22 +265,22 @@ export default function Navbar() {
                 </li>
               ))}
             </ul>
-            <div className="mt-4 grid gap-2">
-              <div className="flex items-center justify-between border-y border-[#DED9CE] py-3">
-                <span className="ed-ui text-sm font-semibold text-[#17212B]">Appearance</span>
+            <div className="mt-2 grid gap-1.5">
+              <div className="flex items-center justify-between border-y border-[#DED9CE] py-2">
+                <span className="ed-ui text-xs font-semibold text-[#17212B]">Appearance</span>
                 <ThemeToggle compact={false} />
               </div>
               <Link
                 to="/apply"
                 onClick={() => setMenuOpen(false)}
-                className="ed-ui inline-flex w-full items-center justify-center gap-2 bg-[#0B6E99] px-5 py-3 text-sm font-bold text-[#F7F5F0]"
+                className="ed-ui inline-flex w-full items-center justify-center gap-2 bg-[#0B6E99] px-3 py-2.5 text-xs font-bold text-[#F7F5F0]"
               >
                 {t('nav.apply')}
               </Link>
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="ed-ui inline-flex w-full items-center justify-center gap-2 border border-[#162B32] px-5 py-3 text-sm font-bold text-[#162B32]"
+                className="ed-ui inline-flex w-full items-center justify-center gap-2 border border-[#162B32] px-3 py-2.5 text-xs font-bold text-[#162B32]"
               >
                 <LogIn size={15} aria-hidden="true" />
                 {t('nav.portal')}

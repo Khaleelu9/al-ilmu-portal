@@ -213,21 +213,6 @@ export default function Navbar() {
           </ul>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <ThemeToggle compact className="h-8 w-8 shrink-0 rounded-lg" />
-            <Link
-              to="/apply"
-              className="ed-ui inline-flex shrink-0 items-center justify-center bg-[#0B6E99] px-2 py-2 text-[10px] font-bold text-[#F7F5F0] transition-colors hover:bg-[#162B32] sm:px-3 sm:text-[11px]"
-            >
-              {t('nav.apply')}
-            </Link>
-            <Link
-              to="/login"
-              className="ed-ui inline-flex shrink-0 items-center justify-center gap-1 border border-[#162B32] px-2 py-2 text-[10px] font-bold text-[#162B32] transition-colors hover:bg-[#162B32] hover:text-[#F7F5F0] sm:gap-2 sm:px-3 sm:text-[11px]"
-            >
-              <LogIn size={12} aria-hidden="true" />
-              {t('nav.portal')}
-            </Link>
-
             <button
               type="button"
               onClick={() => setMenuOpen((v) => !v)}
@@ -281,6 +266,10 @@ export default function Navbar() {
               ))}
             </ul>
             <div className="mt-4 grid gap-2">
+              <div className="flex items-center justify-between border-y border-[#DED9CE] py-3">
+                <span className="ed-ui text-sm font-semibold text-[#17212B]">Appearance</span>
+                <ThemeToggle compact={false} />
+              </div>
               <Link
                 to="/apply"
                 onClick={() => setMenuOpen(false)}
